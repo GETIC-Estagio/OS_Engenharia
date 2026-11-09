@@ -1,0 +1,10 @@
+﻿namespace OS_Engenharia.Models.BaseModels
+{
+    /// <summary>
+    /// Define a estrutura base das entidades do sistema.
+    /// </summary>
+    public abstract class BaseModel
+    {
+        public int Id { get; set; }
+    }
+}
