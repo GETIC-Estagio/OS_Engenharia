@@ -3,7 +3,7 @@
 namespace OS_Engenharia.Models.BaseModels
 {
     /// <summary>
-    /// Define propriedades comuns de criação, atualização e status das entidades.
+    /// Define propriedades comuns de criação, atualização e status para entidades mais complexas.
     /// </summary>
     public abstract class CRUDModel : BaseModel
     {
