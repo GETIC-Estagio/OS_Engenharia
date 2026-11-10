@@ -12,7 +12,7 @@ namespace OS_Engenharia.Models
         public string Telefone { get; set; } = null!;
 
         /// <summary>
-        /// Obtém ou define os usuários vinculados ao setor.
+        /// Lista de usuários vinculados ao setor.
         /// </summary>
         public virtual ICollection<Usuario>? Usuarios { get; set; } = new List<Usuario>();
     }
