@@ -5,7 +5,7 @@ namespace OS_Engenharia.Models
     /// <summary>
     /// Representa um setor da organização.
     /// </summary>
-    public class Setor : CRUDModel
+    public class SetorModel : CRUDModel
     {
         public string Nome { get; set; } = null!;
 
@@ -14,6 +14,6 @@ namespace OS_Engenharia.Models
         /// <summary>
         /// Lista de usuários vinculados ao setor.
         /// </summary>
-        public virtual ICollection<Usuario>? Usuarios { get; set; } = new List<Usuario>();
+        public virtual ICollection<UsuarioModel>? Usuarios { get; set; } = new List<UsuarioModel>();
     }
 }

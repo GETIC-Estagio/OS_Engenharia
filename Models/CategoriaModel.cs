@@ -5,22 +5,22 @@ namespace OS_Engenharia.Models
     /// <summary>
     /// Representa uma categoria de chamados.
     /// </summary>
-    public class Categoria : CRUDModel
+    public class CategoriaModel : CRUDModel
     {
         public string Nome { get; set; } = null!;
         
         /// <summary>
         /// Lista de categorias filha
         /// </summary>
-        public virtual ICollection<Categoria>? Categorias { get; set; } = new List<Categoria>();
+        public virtual ICollection<CategoriaModel>? Categorias { get; set; } = new List<CategoriaModel>();
 
         public int? CategoriaPaiId { get; set; }
 
-        public virtual Categoria? CategoriaPai { get; set; }
+        public virtual CategoriaModel? CategoriaPai { get; set; }
 
         /// <summary>
         /// Lista de chamados relacionados a essa categoria
         /// </summary>
-        public virtual ICollection<Chamado>? Chamados { get; set; } = new List<Chamado>();
+        public virtual ICollection<ChamadoModel>? Chamados { get; set; } = new List<ChamadoModel>();
     }
 }

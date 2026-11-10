@@ -6,7 +6,7 @@ namespace OS_Engenharia.Models
     /// <summary>
     /// Registra alterações de status e observações associadas a um chamado.
     /// </summary>
-    public class HistoricoChamado : BaseModel
+    public class HistoricoChamadoModel : BaseModel
     {
         public DateTime DataHoraStatus { get; set; } = DateTime.Now;
         public string? Observacao { get; set; }
@@ -16,7 +16,7 @@ namespace OS_Engenharia.Models
         // ======================================
         public int ChamadoId { get; set; }
 
-        public virtual Chamado Chamado { get; set; } = null!;
+        public virtual ChamadoModel Chamado { get; set; } = null!;
 
 
         // ======================================
@@ -24,7 +24,7 @@ namespace OS_Engenharia.Models
         // ======================================
         public int StatusOSId { get; set; }
 
-        public virtual StatusOS StatusOS { get; set; } = null!;
+        public virtual StatusOSModel StatusOS { get; set; } = null!;
 
 
         // ======================================
@@ -32,6 +32,6 @@ namespace OS_Engenharia.Models
         // ======================================
         public int UsuarioId { get; set; }
 
-        public virtual Usuario Usuario { get; set; } = null!;
+        public virtual UsuarioModel Usuario { get; set; } = null!;
     }
 }

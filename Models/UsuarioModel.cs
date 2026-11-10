@@ -6,7 +6,7 @@ namespace OS_Engenharia.Models
     /// <summary>
     /// Representa um usuário do sistema.
     /// </summary>
-    public class Usuario : CRUDModel
+    public class UsuarioModel : CRUDModel
     {
 
         public string Nome { get; set; } = null!;
@@ -25,15 +25,15 @@ namespace OS_Engenharia.Models
         /// <summary>
         /// Obtém ou define o setor ao qual o usuário pertence.
         /// </summary>
-        public virtual Setor Setor { get; set; } = null!;
+        public virtual SetorModel Setor { get; set; } = null!;
 
         /// <summary>
         /// Obtém ou define os prazos padrões que o gestor criar.
         /// </summary>
-        public virtual ICollection<PrazoPadrao>? Prazos { get; set; } = new List<PrazoPadrao>();
+        public virtual ICollection<PrazoPadraoModel>? Prazos { get; set; } = new List<PrazoPadraoModel>();
 
-        public virtual ICollection<Chamado>? Chamados { get; set; } = new List<Chamado>();
+        public virtual ICollection<ChamadoModel>? Chamados { get; set; } = new List<ChamadoModel>();
 
-        public virtual ICollection<HistoricoChamado>? HistoricoChamados { get; set; } = new List<HistoricoChamado>();
+        public virtual ICollection<HistoricoChamadoModel>? HistoricoChamados { get; set; } = new List<HistoricoChamadoModel>();
     }
 }

@@ -5,7 +5,7 @@ namespace OS_Engenharia.Models
     /// <summary>
     /// Representa um chamado de serviço e seus dados, responsáveis e relações associadas.
     /// </summary>
-    public class Chamado : CRUDModel
+    public class ChamadoModel : CRUDModel
     {
         public string Descricao { get; set; }
         public string Protocolo { get; set; }
@@ -18,7 +18,7 @@ namespace OS_Engenharia.Models
         // ======================================
         public int SolicitanteId { get; set; }
 
-        public virtual Usuario Solicitante { get; set; } = null!;
+        public virtual UsuarioModel Solicitante { get; set; } = null!;
 
 
         // ======================================
@@ -26,7 +26,7 @@ namespace OS_Engenharia.Models
         // ======================================
         public int TecnicoId { get; set; }
 
-        public virtual Usuario Tecnico { get; set; } = null!;
+        public virtual UsuarioModel Tecnico { get; set; } = null!;
 
 
         // ======================================
@@ -34,7 +34,7 @@ namespace OS_Engenharia.Models
         // ======================================
         public int GestorId { get; set; }
 
-        public virtual Usuario Gestor { get; set; } = null!;
+        public virtual UsuarioModel Gestor { get; set; } = null!;
 
 
         // ======================================
@@ -42,7 +42,7 @@ namespace OS_Engenharia.Models
         // ======================================
         public int AreaId { get; set; }
 
-        public virtual Area Area { get; set; } = null!;
+        public virtual AreaModel Area { get; set; } = null!;
 
 
         // ======================================
@@ -50,7 +50,7 @@ namespace OS_Engenharia.Models
         // ======================================
         public int CategoriaId { get; set; }
 
-        public virtual Categoria Categoria { get; set; } = null!;
+        public virtual CategoriaModel Categoria { get; set; } = null!;
 
 
         // ======================================
@@ -58,18 +58,18 @@ namespace OS_Engenharia.Models
         // ======================================
         public int StatusOSId { get; set; }
 
-        public virtual StatusOS StatusOS { get; set; } = null!;
+        public virtual StatusOSModel StatusOS { get; set; } = null!;
 
 
         // ======================================
         // Avaliacao
         // ======================================
-        public virtual Avaliacao? Avaliacao { get; set; }
+        public virtual AvaliacaoModel? Avaliacao { get; set; }
 
 
         // ======================================
         // HistoricoChamado
         // ======================================
-        public virtual HistoricoChamado? HistoricoChamado { get; set; }
+        public virtual HistoricoChamadoModel? HistoricoChamado { get; set; }
     }
 }
