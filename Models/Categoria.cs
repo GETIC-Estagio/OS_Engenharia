@@ -2,24 +2,25 @@
 
 namespace OS_Engenharia.Models
 {
+    /// <summary>
+    /// Representa uma categoria de chamados.
+    /// </summary>
     public class Categoria : CRUDModel
     {
         public string Nome { get; set; } = null!;
         
         /// <summary>
-        /// Obtém ou define as categorias filhas.
+        /// Lista de categorias filha
         /// </summary>
         public virtual ICollection<Categoria>? Categorias { get; set; } = new List<Categoria>();
 
-        /// <summary>
-        /// Obtém ou define o identificador da categoria pai, se houver.
-        /// </summary>
         public int? CategoriaPaiId { get; set; }
 
-        /// <summary>
-        /// Obtém ou define a Categoria Pai, se houver.
-        /// </summary>
         public virtual Categoria? CategoriaPai { get; set; }
 
+        /// <summary>
+        /// Lista de chamados relacionados a essa categoria
+        /// </summary>
+        public virtual ICollection<Chamado>? Chamados { get; set; } = new List<Chamado>();
     }
 }

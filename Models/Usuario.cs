@@ -26,5 +26,14 @@ namespace OS_Engenharia.Models
         /// Obtém ou define o setor ao qual o usuário pertence.
         /// </summary>
         public virtual Setor Setor { get; set; } = null!;
+
+        /// <summary>
+        /// Obtém ou define os prazos padrões que o gestor criar.
+        /// </summary>
+        public virtual ICollection<PrazoPadrao>? Prazos { get; set; } = new List<PrazoPadrao>();
+
+        public virtual ICollection<Chamado>? Chamados { get; set; } = new List<Chamado>();
+
+        public virtual ICollection<HistoricoChamado>? HistoricoChamados { get; set; } = new List<HistoricoChamado>();
     }
 }
