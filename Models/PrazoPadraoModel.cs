@@ -1,4 +1,5 @@
 ﻿using OS_Engenharia.Models.BaseModels;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OS_Engenharia.Models
 {
@@ -7,9 +8,15 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class PrazoPadraoModel : BaseModel
     {
-        public string Nome { get; set; }
+        [Column("sNome")]
+        public string Nome { get; set; } = null!;
+
+        [Column("iDias")]
         public int Dias { get; set; }
-        public int UsuarioId { get; set; }
+
+        [Column("iIdGestor")]
+        public int GestorId { get; set; }
+        
         public virtual UsuarioModel Usuario { get; set; } = null!;
     }
 }

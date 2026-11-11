@@ -1,4 +1,6 @@
 ﻿using OS_Engenharia.Enums;
+using OS_Engenharia.Models.BaseModels;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OS_Engenharia.Models
 {
@@ -7,8 +9,12 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class AreaModel : CRUDModel
     {
+        [Column("iAndar")]
         public EnumAndar Andar { get; set; }
-        public string Sala { get; set; }
+
+        [Column("sSala")]
+        public string Sala { get; set; } = null!;
+        
         public virtual ICollection<ChamadoModel>? Chamados { get; set; } = new List<ChamadoModel>();
     }
 }

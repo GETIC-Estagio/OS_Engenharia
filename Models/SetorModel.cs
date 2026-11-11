@@ -1,4 +1,5 @@
 ﻿using OS_Engenharia.Models.BaseModels;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OS_Engenharia.Models
 {
@@ -7,8 +8,10 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class SetorModel : CRUDModel
     {
+        [Column("sNome")]
         public string Nome { get; set; } = null!;
 
+        [Column("sTelefone")]
         public string Telefone { get; set; } = null!;
 
         /// <summary>

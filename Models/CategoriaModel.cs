@@ -1,4 +1,5 @@
 ﻿using OS_Engenharia.Models.BaseModels;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OS_Engenharia.Models
 {
@@ -7,6 +8,7 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class CategoriaModel : CRUDModel
     {
+        [Column("sNome")]
         public string Nome { get; set; } = null!;
         
         /// <summary>
@@ -14,6 +16,7 @@ namespace OS_Engenharia.Models
         /// </summary>
         public virtual ICollection<CategoriaModel>? Categorias { get; set; } = new List<CategoriaModel>();
 
+        [Column("iIdPai")]
         public int? CategoriaPaiId { get; set; }
 
         public virtual CategoriaModel? CategoriaPai { get; set; }
