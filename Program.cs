@@ -1,3 +1,7 @@
+using Microsoft.AspNetCore.Connections;
+using Microsoft.EntityFrameworkCore;
+using OS_Engenharia.Data;
+
 namespace OS_Engenharia
 {
     public class Program
@@ -5,6 +9,9 @@ namespace OS_Engenharia
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
+            builder.Services.AddDbContext<DefaultContext>(options => options.UseNpgsql(connectionString));
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
