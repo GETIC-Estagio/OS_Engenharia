@@ -1,0 +1,15 @@
+﻿@model OS_Engenharia.Models.ViewModel.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+<div asp-validation-summary="All"></div>
+<form asp-action="Login" method="post">
+    <label for="femail">E-mail</label>
+    <input asp-for="Email" type="email">
+
+    <label for="fpass">Senha</label>
+    <input asp-for="Senha" type="password">
+
+    <button type="submit">Entrar</button>
+</form>
