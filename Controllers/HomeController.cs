@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OS_Engenharia.Models;
 using System.Diagnostics;
 
 namespace OS_Engenharia.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         public IActionResult Index()
