@@ -9,7 +9,7 @@ namespace OS_Engenharia.Models.BaseModels
     public abstract class CRUDModel : BaseLogModel
     {
         [Column("dtDataAtualizacao")]
-        public DateTime DataAtualizacao { get; set; }
+        public DateTime? DataAtualizacao { get; set; }
 
         [Column("iStatus")]
         public EnumStatus Status { get; set; }

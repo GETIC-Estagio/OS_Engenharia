@@ -15,10 +15,16 @@ namespace OS_Engenharia.Models
         public string Protocolo { get; set; } = null!;
 
         [Column("dtPrazo")]
-        public DateTime Prazo { get; set; }
+        public DateTime? Prazo { get; set; }
 
         [Column("dtDataConclusao")]
-        public DateTime DataConclusao { get; set; }
+        public DateTime? DataConclusao { get; set; }
+
+        [Column("iAndar")]
+        public int Andar { get; set; }
+
+        [Column("sSala")]
+        public string Sala { get; set; } = null!;
 
 
         // ======================================
@@ -34,27 +40,18 @@ namespace OS_Engenharia.Models
         // Tecnico
         // ======================================
         [Column("iIdTecnico")]
-        public int TecnicoId { get; set; }
+        public int? TecnicoId { get; set; }
 
-        public virtual UsuarioModel Tecnico { get; set; } = null!;
+        public virtual UsuarioModel? Tecnico { get; set; } = null!;
 
 
         // ======================================
         // Gestor
         // ======================================
         [Column("iIdGestor")]
-        public int GestorId { get; set; }
+        public int? GestorId { get; set; }
 
-        public virtual UsuarioModel Gestor { get; set; } = null!;
-
-
-        // ======================================
-        // Area
-        // ======================================
-        [Column("iIdArea")]
-        public int AreaId { get; set; }
-
-        public virtual AreaModel Area { get; set; } = null!;
+        public virtual UsuarioModel? Gestor { get; set; } = null!;
 
 
         // ======================================

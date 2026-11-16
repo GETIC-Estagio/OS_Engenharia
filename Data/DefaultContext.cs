@@ -13,7 +13,6 @@ namespace OS_Engenharia.Data
         public DbSet<StatusOSModel> Status { get; set; } = null!;
         public DbSet<PrazoPadraoModel> Prazos { get; set; } = null!;
         public DbSet<HistoricoChamadoModel> Historicos { get; set; } = null!;
-        public DbSet<AreaModel> Areas { get; set; } = null!;
         public DbSet<CategoriaModel> Categorias { get; set; } = null!;
         public DbSet<ChamadoModel> Chamados { get; set; } = null!;
         public DbSet<AvaliacaoModel> Avaliacoes { get; set; } = null!;
@@ -28,7 +27,6 @@ namespace OS_Engenharia.Data
             modelBuilder.Entity<StatusOSModel>().ToTable("os_tbStatusOS");
             modelBuilder.Entity<PrazoPadraoModel>().ToTable("os_tbPrazoPadrao");
             modelBuilder.Entity<HistoricoChamadoModel>().ToTable("os_tbHistoricoChamado");
-            modelBuilder.Entity<AreaModel>().ToTable("os_tbArea");
             modelBuilder.Entity<CategoriaModel>().ToTable("os_tbCategoria");
             modelBuilder.Entity<ChamadoModel>().ToTable("os_tbChamado");
             modelBuilder.Entity<AvaliacaoModel>().ToTable("os_tbAvaliacao");
@@ -66,7 +64,6 @@ namespace OS_Engenharia.Data
             modelBuilder.Entity<ChamadoModel>(e =>
             {
                 e.HasOne<CategoriaModel>().WithMany().HasForeignKey(c => c.CategoriaId).OnDelete(DeleteBehavior.Cascade);
-                e.HasOne<AreaModel>().WithMany().HasForeignKey(c => c.AreaId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne<StatusOSModel>().WithMany().HasForeignKey(c => c.StatusOSId).OnDelete(DeleteBehavior.Cascade);
 
                 // Três FKs para Usuario: solicitante, técnico e gestor
