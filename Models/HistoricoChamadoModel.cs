@@ -9,8 +9,8 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class HistoricoChamadoModel : BaseLogModel
     {
-        [Column("sObservacao")]
-        public string? Observacao { get; set; }
+        [Column("sDescricao")]
+        public string? Descricao { get; set; }
 
         // ======================================
         // Chamado
