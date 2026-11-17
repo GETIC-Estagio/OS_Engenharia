@@ -34,8 +34,8 @@ namespace OS_Engenharia.Models
         // Usuario
         // ======================================
         [Column("iIdResponsavelStatus")]
-        public int UsuarioId { get; set; }
+        public int ResponsavelId { get; set; }
 
-        public virtual UsuarioModel Usuario { get; set; } = null!;
+        public virtual UsuarioModel Responsavel { get; set; } = null!;
     }
 }

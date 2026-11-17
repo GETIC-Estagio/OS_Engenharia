@@ -12,7 +12,7 @@ namespace OS_Engenharia.Models
         public int Estrelas { get; set; }
 
         [Column("sComentario")]
-        public string Comentario { get; set; } = null!;
+        public string? Comentario { get; set; }
 
         [Column("iIdChamado")]
         public int ChamadoId { get; set; }
