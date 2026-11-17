@@ -1,8 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using OS_Engenharia.Data;
 using OS_Engenharia.Models;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace OS_Engenharia.Services
 {
@@ -49,38 +47,92 @@ namespace OS_Engenharia.Services
                 Sala = sala,
                 Descricao = descricao,
                 Protocolo = protocolo,
-                StatusOSId = 1 //criar status depois
+                StatusOSId = 1
             };
 
             _context.Add(chamado);
             await _context.SaveChangesAsync();
+
+            var historico = new HistoricoChamadoModel
+            {
+                ChamadoId = chamado.Id,
+                StatusOSId = chamado.StatusOSId,
+                ResponsavelId = chamado.SolicitanteId,
+                DataCriacao = DateTime.UtcNow
+            };
+
+            _context.Add(historico);
+            await _context.SaveChangesAsync();
+
             await transacao.CommitAsync();
         }
         
-        //Verificar como fica historico depois
-        public async Task ReabrirChamadoAsync(int chamadoId)
+        public async Task ReabrirChamadoAsync(int chamadoId, int usuarioId)
         {
             var chamado = await _context.Chamados.FindAsync(chamadoId)
                 ?? throw new KeyNotFoundException($"Chamado {chamadoId} não encontrado.");
 
-            chamado.StatusOSId = 1; // criar status depois
+            if (chamado.SolicitanteId != usuarioId)
+            {
+                throw new UnauthorizedAccessException("Você não pode reabrir esse chamado.");
+            }
 
+            chamado.StatusOSId = 1;
+
+            var historico = new HistoricoChamadoModel
+            {
+                ChamadoId = chamado.Id,
+                StatusOSId = chamado.StatusOSId,
+                ResponsavelId = chamado.SolicitanteId,
+                DataCriacao = DateTime.UtcNow
+            };
+
+            _context.Add(historico);
             await _context.SaveChangesAsync();
         }
 
-        public async Task AvaliarChamadoAsync(int chamadoId)
+        public async Task AvaliarChamadoAsync(int chamadoId, int estrelas, string? comentario, int usuarioId)
         {
-            
+
+            var chamado = await _context.Chamados.FindAsync(chamadoId)
+                ?? throw new KeyNotFoundException($"Chamado {chamadoId} não encontrado.");
+
+            if (chamado.SolicitanteId != usuarioId)
+            {
+                throw new UnauthorizedAccessException("Você não pode avaliar esse chamado.");
+            }
+
+            var avaliacao = new AvaliacaoModel
+            {
+                ChamadoId = chamadoId,
+                Estrelas = estrelas,
+                Comentario = comentario
+            };
+            _context.Add(avaliacao);
+            await _context.SaveChangesAsync();
         }
 
-        //Verificar como fica historico depois
-        public async Task CancelarChamadoAsync(int chamadoId)
+        public async Task CancelarChamadoAsync(int chamadoId, int usuarioId, bool isGestor = false)
         {
             var chamado = await _context.Chamados.FindAsync(chamadoId)
                 ?? throw new KeyNotFoundException($"Chamado {chamadoId} não encontrado.");
 
-            chamado.StatusOSId = 2; // criar status depois
+            if(chamado.SolicitanteId != usuarioId && !isGestor)
+            {
+                throw new UnauthorizedAccessException("Você não pode cancelar esse chamado.");
+            }
 
+            chamado.StatusOSId = 5;
+            
+            var historico = new HistoricoChamadoModel
+            {
+                ChamadoId = chamado.Id,
+                StatusOSId = chamado.StatusOSId,
+                ResponsavelId = usuarioId,
+                DataCriacao = DateTime.UtcNow
+            };
+
+            _context.Add(historico);
             await _context.SaveChangesAsync();
         }
     }
