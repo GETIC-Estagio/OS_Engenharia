@@ -79,7 +79,7 @@ namespace OS_Engenharia.Data
             {
                 e.HasOne<ChamadoModel>().WithOne().HasForeignKey<HistoricoChamadoModel>(h => h.ChamadoId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne<StatusOSModel>().WithOne().HasForeignKey<HistoricoChamadoModel>(h => h.StatusOSId).OnDelete(DeleteBehavior.Cascade);
-                e.HasOne<UsuarioModel>().WithOne().HasForeignKey<HistoricoChamadoModel>(h => h.UsuarioId).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne<UsuarioModel>().WithOne().HasForeignKey<HistoricoChamadoModel>(h => h.ResponsavelId).OnDelete(DeleteBehavior.Restrict);
             });
         }
     }
