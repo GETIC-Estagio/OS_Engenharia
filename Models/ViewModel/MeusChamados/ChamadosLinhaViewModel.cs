@@ -2,6 +2,9 @@
 
 namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
+    /// <summary>
+    /// Representa uma linha resumida de um chamado.
+    /// </summary>
     public class ChamadoLinhaViewModel
     {
         public int Id { get; set; }

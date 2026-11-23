@@ -7,6 +7,10 @@ using System.Security.Claims;
 
 namespace OS_Engenharia.Controllers
 {
+    /// <summary>
+    /// Forncece endpoints para solicitantes
+    /// </summary>
+    /// <remarks>Acesso é somente acessível para usuarios com o perfil Solicitante.</remarks>
     [Authorize(Roles = nameof(EnumPerfil.Solicitante))]
     public class SolicitanteController : Controller
     {
@@ -17,6 +21,15 @@ namespace OS_Engenharia.Controllers
             _chamadoService = chamadoService;
         }
 
+        /// <summary>
+        /// Exibe os chamados associados ao usuário autenticado.
+        /// </summary>
+        /// <param name="busca">Texto usado para filtrar os chamados.</param>
+        /// <param name="status">Status usado para filtrar os chamados.</param>
+        /// <param name="pagina">Número da página solicitada.</param>
+        /// <param name="itensPorPagina">Quantidade de chamados exibidos por página.</param>
+        /// <param name="ct">Token usado para cancelar a operação.</param>
+        /// <returns>Uma resposta que exibe os chamados do usuário ou solicita autenticação.</returns>
         [HttpGet]
         public async Task<IActionResult> Index(
         string? busca, int status = 0, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)

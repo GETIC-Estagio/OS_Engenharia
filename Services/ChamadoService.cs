@@ -5,6 +5,9 @@ using OS_Engenharia.Models.ViewModel.MeusChamados;
 
 namespace OS_Engenharia.Services
 {
+    /// <summary>
+    /// Fornece operações relacionadas aos chamados de manutenção.
+    /// </summary>
     public class ChamadoService : IChamadoService
     {
         private readonly DefaultContext _context;
@@ -13,7 +16,20 @@ namespace OS_Engenharia.Services
         {
             _context = context;
         }
-        public async Task<(List<ChamadoLinhaViewModel>, int total, int paginaAtual)> ListarChamadoUsuarioAsync(
+
+        /// <summary>
+        /// Lista os chamados associados ao usuário informado, com filtros e paginação.
+        /// </summary>
+        /// <remarks>Os resultados são ordenados pela data de atualização, em ordem decrescente, e pela
+        /// identificação, em ordem decrescente.</remarks>
+        /// <param name="usuarioId">Identificador do usuário solicitante.</param>
+        /// <param name="busca">Texto usado para buscar chamados pelo protocolo ou pela sala.</param>
+        /// <param name="status">Identificador do status para filtrar os chamados. Use zero para listar todos.</param>
+        /// <param name="pagina">Número da página solicitada.</param>
+        /// <param name="itensPorPagina">Quantidade máxima de chamados por página.</param>
+        /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
+        /// <returns>Uma tupla contendo a lista de chamados da página, o total de registros encontrados e a página atual.</returns>
+        public async Task<(List<ChamadoLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
             int usuarioId, string? busca, int status, int pagina, int itensPorPagina, CancellationToken ct)
         {
             var consulta = _context.Chamados.Where(c => c.SolicitanteId == usuarioId);
@@ -45,7 +61,7 @@ namespace OS_Engenharia.Services
                     Status = c.StatusOS.Nome,
                     Prazo = c.Prazo,
                     Atualizacao = c.DataAtualizacao,
-                    Confirmar = c.StatusOSId == 4 //Concluido
+                    Confirmar = c.StatusOS.PermiteConfirmacao
                 })
                 .ToListAsync(ct);
 

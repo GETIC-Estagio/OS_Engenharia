@@ -26,6 +26,16 @@ namespace OS_Engenharia.Data.Configuration
                 .HasColumnName("sNome")
                 .HasMaxLength(DefaultContext.MAX_LENGTH)
                 .IsRequired();
+
+            builder.Property(x => x.PermiteConfirmacao)
+                .HasColumnName("bPermiteConfirmacao")
+                .HasDefaultValue(false)
+                .IsRequired();
+
+            builder.Property(x => x.PermiteEncerramento)
+                .HasColumnName("bPermiteEncerramento")
+                .HasDefaultValue(false)
+                .IsRequired();
         }
     }
 }
