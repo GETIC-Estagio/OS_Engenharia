@@ -9,19 +9,14 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class UsuarioModel : CRUDModel
     {
-        [Column("sNome")]
         public string Nome { get; set; } = null!;
 
-        [Column("sEmail")]
         public string Email { get; set; } = null!;
 
-        [Column("sHashSenha")]
         public string SenhaHash { get; set; } = null!;
 
-        [Column("iPerfil")]
         public EnumPerfil Perfil { get; set; }
 
-        [Column("iIdSetor")]
         public int? SetorId { get; set; }
 
         public virtual SetorModel? Setor { get; set; }
