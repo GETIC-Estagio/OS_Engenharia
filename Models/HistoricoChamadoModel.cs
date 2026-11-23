@@ -9,13 +9,11 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class HistoricoChamadoModel : BaseLogModel
     {
-        [Column("sDescricao")]
         public string? Descricao { get; set; }
 
         // ======================================
         // Chamado
         // ======================================
-        [Column("iIdChamado")]
         public int ChamadoId { get; set; }
 
         public virtual ChamadoModel Chamado { get; set; } = null!;
@@ -24,7 +22,6 @@ namespace OS_Engenharia.Models
         // ======================================
         // StatusOS
         // ======================================
-        [Column("iIdStatusChamado")]
         public int StatusOSId { get; set; }
 
         public virtual StatusOSModel StatusOS { get; set; } = null!;
@@ -33,7 +30,6 @@ namespace OS_Engenharia.Models
         // ======================================
         // Usuario
         // ======================================
-        [Column("iIdResponsavelStatus")]
         public int ResponsavelId { get; set; }
 
         public virtual UsuarioModel Responsavel { get; set; } = null!;

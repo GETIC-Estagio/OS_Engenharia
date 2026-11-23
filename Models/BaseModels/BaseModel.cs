@@ -9,8 +9,6 @@ namespace OS_Engenharia.Models.BaseModels
     /// </summary>
     public abstract class BaseModel
     {
-        [Key]
-        [Column("iId")]
         public int Id { get; set; }
     }
 }

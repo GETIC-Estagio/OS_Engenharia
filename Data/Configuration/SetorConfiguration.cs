@@ -33,7 +33,7 @@ namespace OS_Engenharia.Data.Configuration
                 .IsRequired();
 
             builder.Property(x => x.Status).HasColumnName("iStatus").IsRequired().HasDefaultValue(1);
-            builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao").HasDefaultValue(DateTime.UtcNow);
+            builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao");
             builder.Property(x => x.DataAtualizacao).HasColumnName("dtDataAtualizacao");
         }
     }

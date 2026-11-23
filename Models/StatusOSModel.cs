@@ -8,7 +8,6 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class StatusOSModel : BaseModel
     {
-        [Column("sNome")]
         public string Nome { get; set; } = null!;
 
         public virtual ICollection<ChamadoModel>? Chamados { get; set; } = new List<ChamadoModel>();

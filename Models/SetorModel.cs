@@ -8,10 +8,8 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class SetorModel : CRUDModel
     {
-        [Column("sNome")]
         public string Nome { get; set; } = null!;
 
-        [Column("sTelefone")]
         public string Telefone { get; set; } = null!;
 
         /// <summary>

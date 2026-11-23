@@ -2,9 +2,11 @@
 
 namespace OS_Engenharia.Models.BaseModels
 {
+    /// <summary>
+    /// Define a estrutura base das entidades de log do sistema
+    /// </summary>
     public class BaseLogModel : BaseModel
     {
-        [Column("dtDataCriacao")]
         public DateTime DataCriacao { get; set; } = DateTime.Now; 
     }
 }

@@ -22,9 +22,9 @@ namespace OS_Engenharia.Models
         public EnumPerfil Perfil { get; set; }
 
         [Column("iIdSetor")]
-        public int SetorId { get; set; }
+        public int? SetorId { get; set; }
 
-        public virtual SetorModel Setor { get; set; } = null!;
+        public virtual SetorModel? Setor { get; set; }
 
         public virtual ICollection<PrazoPadraoModel>? Prazos { get; set; } = new List<PrazoPadraoModel>();
 

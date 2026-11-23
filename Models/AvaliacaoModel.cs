@@ -8,13 +8,10 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class AvaliacaoModel : BaseModel
     {
-        [Column("iEstrelas")]
         public int Estrelas { get; set; }
 
-        [Column("sComentario")]
         public string? Comentario { get; set; }
 
-        [Column("iIdChamado")]
         public int ChamadoId { get; set; }
 
         public virtual ChamadoModel Chamado { get; set; } = null!;
