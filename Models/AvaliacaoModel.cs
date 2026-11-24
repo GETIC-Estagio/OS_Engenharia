@@ -8,7 +8,7 @@ namespace OS_Engenharia.Models
     /// </summary>
     public class AvaliacaoModel : BaseModel
     {
-        public int Estrelas { get; set; }
+        public double Estrelas { get; set; }
 
         public string? Comentario { get; set; }
 

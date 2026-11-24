@@ -49,7 +49,7 @@ namespace OS_Engenharia.Models
         // ======================================
         // StatusOS
         // ======================================
-        public int StatusOSId { get; set; }
+        public int StatusOSId { get; set; } = 1;
 
         public virtual StatusOSModel StatusOS { get; set; } = null!;
 

@@ -1,4 +1,6 @@
-﻿namespace OS_Engenharia.Models.ViewModel.MeusChamados
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
     /// <summary>
     /// Representa o estado, os filtros e a paginação da consulta de chamados.
@@ -6,7 +8,10 @@
     public class MeusChamadosViewModel
     {
         public List<ChamadoLinhaViewModel> Linhas { get; set; } = new();
+
+        [StringLength(GlobalVariables.SEARCH)]
         public string? Busca { get; set; }
+
         public int ItensPorPagina { get; set; } = 10;
         public int Status { get; set; } = 0; //Todos
         public int PaginaAtual { get; set; } = 1;

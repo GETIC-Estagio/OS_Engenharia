@@ -1,4 +1,5 @@
 ﻿using OS_Engenharia.Models.BaseModels;
+using System.ComponentModel.DataAnnotations;
 
 namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
