@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OS_Engenharia.Enums;
+using OS_Engenharia.Exceptions;
+using OS_Engenharia.Models.ViewModel.AbrirChamado;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
 using OS_Engenharia.Services;
 using System.Security.Claims;
@@ -20,6 +22,10 @@ namespace OS_Engenharia.Controllers
         {
             _chamadoService = chamadoService;
         }
+
+        //==================================================
+        // INDEX
+        //==================================================
 
         /// <summary>
         /// Exibe os chamados associados ao usuário autenticado.
@@ -49,12 +55,68 @@ namespace OS_Engenharia.Controllers
                 Linhas = linhas,
                 Busca = busca,
                 Status = status,
-                PaginaAtual = pagina,
+                PaginaAtual = paginaAtual,
                 ItensPorPagina = itensPorPagina,
                 TotalItens = total
             };
 
             return View(model);
+        }
+
+        //==================================================
+        // CREATE
+        //==================================================
+        
+        /// <summary>
+        /// Abre a página para cadastrar um novo chamado.
+        /// </summary>
+        /// <returns>A view que contém um novo modelo de chamado.</returns>
+        [HttpGet]
+        public async Task<IActionResult> Create() => View(new AbrirChamadoViewModel());
+
+        /// <summary>
+        /// Abre um chamado para o usuário autenticado.
+        /// </summary>
+        /// <param name="model">Os dados utilizados para abrir o chamado.</param>
+        /// <param name="ct">Token usado para observar o cancelamento da operação.</param>
+        /// <returns>Redireciona para os detalhes do chamado criado, exibe o modelo quando os dados são inválidos ou retorna um
+        /// desafio quando o usuário não pode ser identificado.</returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(AbrirChamadoViewModel model, CancellationToken ct = default)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+                return Challenge();
+
+            if(!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                var chamadoId = await _chamadoService.AbrirChamadoAsync(usuarioId, model, ct);
+                return RedirectToAction(nameof(Details), new { id = chamadoId });
+            }
+            catch(RegraInvalidaException ex)
+            {
+                ModelState.AddModelError(ex.Campo, ex.Message);
+                return View(model);
+            }
+        }
+
+        //==================================================
+        // EDIT
+        //==================================================
+        [HttpGet]
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            
         }
     }
 }
