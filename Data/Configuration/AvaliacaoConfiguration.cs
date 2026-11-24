@@ -27,12 +27,12 @@ namespace OS_Engenharia.Data.Configuration
                 .IsRequired();
 
             builder.Property(x => x.Estrelas)
-                .HasColumnName("iEstrelas")
+                .HasColumnName("dEstrelas")
                 .IsRequired();
 
             builder.Property(x => x.Comentario)
                 .HasColumnName("sComentario")
-                .HasMaxLength(DefaultContext.MAX_LENGTH);
+                .HasMaxLength(GlobalVariables.COMMENTARY);
 
             builder.HasOne(x => x.Chamado)
                 .WithOne()

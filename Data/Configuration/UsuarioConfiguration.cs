@@ -24,17 +24,17 @@ namespace OS_Engenharia.Data.Configuration
 
             builder.Property(x => x.Nome)
                 .HasColumnName("sNome")
-                .HasMaxLength(DefaultContext.MAX_LENGTH)
+                .HasMaxLength(GlobalVariables.NAME)
                 .IsRequired();
 
             builder.Property(x => x.Email)
                 .HasColumnName("sEmail")
-                .HasMaxLength(DefaultContext.MAX_LENGTH)
+                .HasMaxLength(GlobalVariables.EMAIL)
                 .IsRequired();
 
             builder.Property(x => x.SenhaHash)
                 .HasColumnName("sHashSenha")
-                .HasMaxLength(DefaultContext.MAX_LENGTH)
+                .HasMaxLength(GlobalVariables.PASSWORD)
                 .IsRequired();
 
             builder.Property(x => x.Perfil)

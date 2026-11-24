@@ -6,9 +6,6 @@ namespace OS_Engenharia.Data
 {
     public class DefaultContext : DbContext
     {
-        // Tamanho máximo de varchar
-        public const int MAX_LENGTH = 200;
-
         public DefaultContext(DbContextOptions<DefaultContext> options) : base(options) { }
         public DbSet<SetorModel> Setores { get; set; } = null!;
         public DbSet<UsuarioModel> Usuarios { get; set; } = null!;

@@ -24,7 +24,7 @@ namespace OS_Engenharia.Data.Configuration
 
             builder.Property(x => x.Entidade)
                 .HasColumnName("sEntidade")
-                .HasMaxLength(DefaultContext.MAX_LENGTH)
+                .HasMaxLength(GlobalVariables.ENTITY)
                 .IsRequired();
 
             builder.Property(x => x.IdEntidade)

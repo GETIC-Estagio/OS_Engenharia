@@ -28,7 +28,7 @@ namespace OS_Engenharia.Data.Configuration
 
             builder.Property(x => x.Descricao)
                 .HasColumnName("sDescricao")
-                .HasMaxLength(DefaultContext.MAX_LENGTH)
+                .HasMaxLength(GlobalVariables.DESCRIPTION)
                 .IsRequired();
 
             builder.Property(x => x.StatusOSId)
@@ -54,12 +54,12 @@ namespace OS_Engenharia.Data.Configuration
 
             builder.Property(x => x.Sala)
                 .HasColumnName("sSala")
-                .HasMaxLength(DefaultContext.MAX_LENGTH)
+                .HasMaxLength(GlobalVariables.ROOM)
                 .IsRequired();
 
             builder.Property(x => x.Protocolo)
                 .HasColumnName("sProtocolo")
-                .HasMaxLength(11)
+                .HasMaxLength(GlobalVariables.PROTOCOL)
                 .IsRequired();
 
             builder.Property(x => x.Status).HasColumnName("iStatus").IsRequired().HasDefaultValue(1);

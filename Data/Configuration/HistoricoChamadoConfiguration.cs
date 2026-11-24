@@ -32,12 +32,11 @@ namespace OS_Engenharia.Data.Configuration
 
             builder.Property(x => x.ResponsavelId)
                 .HasColumnName("iIdResponsavelStatus")
-                .HasMaxLength(DefaultContext.MAX_LENGTH)
                 .IsRequired();
 
             builder.Property(x => x.Descricao)
                 .HasColumnName("sDescricao")
-                .HasDefaultValue(1000);
+                .HasDefaultValue(GlobalVariables.DESCRIPTION);
 
             builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao");
             
