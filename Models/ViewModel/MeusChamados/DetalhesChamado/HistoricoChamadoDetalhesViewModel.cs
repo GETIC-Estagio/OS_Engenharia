@@ -1,4 +1,4 @@
-﻿namespace OS_Engenharia.Models.ViewModel.DetalhesChamado
+﻿namespace OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado
 {
     /// <summary>
     /// Representa os detalhes de um registro no histórico de um chamado.

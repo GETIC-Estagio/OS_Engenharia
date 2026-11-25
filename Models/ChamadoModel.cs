@@ -1,4 +1,5 @@
-﻿using OS_Engenharia.Models.BaseModels;
+﻿using OS_Engenharia.Enums;
+using OS_Engenharia.Models.BaseModels;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OS_Engenharia.Models
@@ -17,6 +18,10 @@ namespace OS_Engenharia.Models
         public int Andar { get; set; }
 
         public string Sala { get; set; } = null!;
+
+        public EnumPrioridade Prioridade { get; set; }
+
+        public DateTime? DataConclusao { get; set; }
 
         // ======================================
         // Solicitante
@@ -61,6 +66,6 @@ namespace OS_Engenharia.Models
         // ======================================
         // HistoricoChamado
         // ======================================
-        public virtual HistoricoChamadoModel? HistoricoChamado { get; set; }
+        public virtual ICollection<HistoricoChamadoModel> Historico { get; set; } = new List<HistoricoChamadoModel>();
     }
 }

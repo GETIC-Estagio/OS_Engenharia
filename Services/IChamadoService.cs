@@ -1,6 +1,7 @@
 ﻿using OS_Engenharia.Models;
-using OS_Engenharia.Models.ViewModel.AbrirChamado;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
+using OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado;
 
 namespace OS_Engenharia.Services
 {
@@ -32,7 +33,14 @@ namespace OS_Engenharia.Services
         /// <returns>Uma tarefa que representa a operação assíncrona. O resultado contém o identificador do chamado aberto.</returns>
         Task <int> AbrirChamadoAsync(int usuarioId, AbrirChamadoViewModel model, CancellationToken ct);
 
-        Task<int> DetalhesChamadoAsync(int usuarioId, int chamadoId, CancellationToken ct);
+        /// <summary>
+        /// Obtém os detalhes de um chamado para o usuário especificado.
+        /// </summary>
+        /// <param name="chamadoId">Identificador do chamado.</param>
+        /// <param name="usuarioId">Identificador do usuário autorizado a consultar o chamado.</param>
+        /// <param name="ct">Token utilizado para cancelar a operação.</param>
+        /// <returns>Os detalhes do chamado ou null quando o chamado não existir ou não estiver acessível ao usuário.</returns>
+        Task<DetalhesChamadoViewModel?> DetalhesChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct);
 
         Task ReabrirChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct);
 

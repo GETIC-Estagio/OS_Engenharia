@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace OS_Engenharia.Models.ViewModel.DetalhesChamado
+namespace OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado
 {
     /// <summary>
     /// Representa os dados de avaliação de um chamado.
@@ -8,11 +8,7 @@ namespace OS_Engenharia.Models.ViewModel.DetalhesChamado
     /// <remarks>A quantidade de estrelas deve estar entre 1 e 5.</remarks>
     public class AvaliacaoDetalhesViewModel
     {
-        [Required]
-        [Range(1, 5)]
-        public double Estrelas { get; set; }
-
-        [StringLength(GlobalVariables.COMMENTARY)]
+        public int Estrelas { get; set; }
         public string? Comentario { get; set; }
     }
 }

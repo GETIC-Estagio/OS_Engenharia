@@ -27,7 +27,7 @@ namespace OS_Engenharia.Data.Configuration
                 .IsRequired();
 
             builder.Property(x => x.Estrelas)
-                .HasColumnName("dEstrelas")
+                .HasColumnName("iEstrelas")
                 .IsRequired();
 
             builder.Property(x => x.Comentario)

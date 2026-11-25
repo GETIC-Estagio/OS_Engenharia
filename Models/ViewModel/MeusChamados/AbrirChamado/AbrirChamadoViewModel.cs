@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace OS_Engenharia.Models.ViewModel.AbrirChamado
+namespace OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado
 {
     public class AbrirChamadoViewModel
     {

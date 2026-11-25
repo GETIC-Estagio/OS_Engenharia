@@ -2,8 +2,9 @@
 using OS_Engenharia.Data;
 using OS_Engenharia.Exceptions;
 using OS_Engenharia.Models;
-using OS_Engenharia.Models.ViewModel.AbrirChamado;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
+using OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado;
 
 namespace OS_Engenharia.Services
 {
@@ -136,6 +137,52 @@ namespace OS_Engenharia.Services
             return chamado.Id;
         }
 
+        /// <summary>
+        /// Obtém os detalhes de um chamado para o usuário especificado.
+        /// </summary>
+        /// <param name="chamadoId">Identificador do chamado.</param>
+        /// <param name="usuarioId">Identificador do usuário autorizado a consultar o chamado.</param>
+        /// <param name="ct">Token utilizado para cancelar a operação.</param>
+        /// <returns>Os detalhes do chamado ou null quando o chamado não existir ou não estiver acessível ao usuário.</returns>
+        public async Task<DetalhesChamadoViewModel?> DetalhesChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct)
+        {
+            return await _context.Chamados
+                .AsNoTracking()
+                .Where(c => c.Id == chamadoId && c.SolicitanteId == usuarioId)
+                .Select(c => new DetalhesChamadoViewModel
+                {
+                    Id = c.Id,
+                    Protocolo = c.Protocolo,
+                    Status = c.StatusOS.Nome,
+                    Prioridade = c.Prioridade,
+                    Prazo = c.Prazo,
+                    Solicitante = c.Solicitante.Nome,
+                    Tecnico = c.Tecnico != null ? c.Tecnico.Nome : null,
+                    Gestor = c.Gestor != null ? c.Gestor.Nome : null,
+                    AbertoEm = c.DataCriacao,
+                    ConcluidoEm = c.DataConclusao,
+                    Descricao = c.Descricao,
+                    Categoria = c.Categoria.Nome,
+                    Andar = c.Andar,
+                    Sala = c.Sala,
+                    Historico = c.Historico
+                        .OrderByDescending(h => h.DataCriacao)
+                        .Select(h => new HistoricoChamadoDetalhesViewModel
+                        {
+                            Status = h.StatusOS.Nome,
+                            Data = h.DataCriacao,
+                            Responsavel = h.Responsavel.Nome,
+                            Descricao = h.Descricao
+                        })
+                        .ToList(),
+                    Avaliacao = c.Avaliacao == null ? null : new AvaliacaoDetalhesViewModel
+                    {
+                        Estrelas = c.Avaliacao.Estrelas,
+                        Comentario = c.Avaliacao.Comentario
+                    }
+                })
+                .FirstOrDefaultAsync(ct);
+        }
 
         public async Task ReabrirChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct)
         {
