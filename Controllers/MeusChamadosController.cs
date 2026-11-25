@@ -2,23 +2,21 @@
 using Microsoft.AspNetCore.Mvc;
 using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
-using OS_Engenharia.Models.ViewModel.AbrirChamado;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
+using OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado;
 using OS_Engenharia.Services;
 using System.Security.Claims;
 
 namespace OS_Engenharia.Controllers
 {
-    /// <summary>
-    /// Forncece endpoints para solicitantes
-    /// </summary>
-    /// <remarks>Acesso é somente acessível para usuarios com o perfil Solicitante.</remarks>
-    [Authorize(Roles = nameof(EnumPerfil.Solicitante))]
-    public class SolicitanteController : Controller
+    [Authorize(Roles = nameof(EnumPerfil.Solicitante) + "," + nameof(EnumPerfil.Tecnico)
+         + "," + nameof(EnumPerfil.Gestor))]
+    public class MeusChamadosController : Controller
     {
         private readonly IChamadoService _chamadoService;
 
-        public SolicitanteController(IChamadoService chamadoService)
+        public MeusChamadosController(IChamadoService chamadoService)
         {
             _chamadoService = chamadoService;
         }
@@ -66,13 +64,13 @@ namespace OS_Engenharia.Controllers
         //==================================================
         // CREATE
         //==================================================
-        
+
         /// <summary>
         /// Abre a página para cadastrar um novo chamado.
         /// </summary>
         /// <returns>A view que contém um novo modelo de chamado.</returns>
         [HttpGet]
-        public async Task<IActionResult> Create() => View(new AbrirChamadoViewModel());
+        public IActionResult Create() => View(new AbrirChamadoViewModel());
 
         /// <summary>
         /// Abre um chamado para o usuário autenticado.
@@ -88,7 +86,7 @@ namespace OS_Engenharia.Controllers
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
                 return Challenge();
 
-            if(!ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
                 return View(model);
             }
@@ -98,7 +96,7 @@ namespace OS_Engenharia.Controllers
                 var chamadoId = await _chamadoService.AbrirChamadoAsync(usuarioId, model, ct);
                 return RedirectToAction(nameof(Details), new { id = chamadoId });
             }
-            catch(RegraInvalidaException ex)
+            catch (RegraInvalidaException ex)
             {
                 ModelState.AddModelError(ex.Campo, ex.Message);
                 return View(model);
@@ -106,17 +104,29 @@ namespace OS_Engenharia.Controllers
         }
 
         //==================================================
-        // EDIT
+        // DETAILS
         //==================================================
         [HttpGet]
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(int? id, CancellationToken ct = default)
         {
             if (id == null)
             {
                 return NotFound();
             }
 
-            
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+                return Challenge();
+
+            var model = await _chamadoService.DetalhesChamadoAsync((int)id, usuarioId, ct);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            return View(model);
         }
+
+
     }
 }
