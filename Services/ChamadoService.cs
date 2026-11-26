@@ -1,10 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using OS_Engenharia.Data;
+using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
 using OS_Engenharia.Models;
-using OS_Engenharia.Models.ViewModel.MeusChamados;
 using OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados.AvaliarChamado;
 using OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados.IndexChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados.ReabrirChamado;
 
 namespace OS_Engenharia.Services
 {
@@ -184,73 +187,177 @@ namespace OS_Engenharia.Services
                 .FirstOrDefaultAsync(ct);
         }
 
-        public async Task ReabrirChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct)
+        /// <summary>
+        /// Avalia um chamado concluído do solicitante.
+        /// </summary>
+        /// <param name="usuarioId">Identificador do usuário solicitante.</param>
+        /// <param name="model">Dados da avaliação do chamado.</param>
+        /// <param name="ct">Token para observar o cancelamento da operação.</param>
+        /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
+        public async Task AvaliarChamadoAsync(int usuarioId, AvaliarChamadoViewModel model, CancellationToken ct)
         {
-            var chamado = await _context.Chamados.FindAsync(chamadoId)
-                ?? throw new KeyNotFoundException($"Chamado {chamadoId} não encontrado.");
 
-            if (chamado.SolicitanteId != usuarioId)
+            var chamado = await _context.Chamados
+                .Where(c => c.Id == model.ChamadoId && c.SolicitanteId == usuarioId)
+                .Select(c => new
+                {
+                    c.DataConclusao,
+                    JaAvaliado = c.Avaliacao != null
+                })
+                .FirstOrDefaultAsync(ct);
+
+            if (chamado is null)
             {
-                throw new UnauthorizedAccessException("Você não pode reabrir esse chamado.");
+                throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado não encontrado");
             }
 
-            chamado.StatusOSId = 1;
-
-            var historico = new HistoricoChamadoModel
+            if (chamado.DataConclusao is null)
             {
-                ChamadoId = chamado.Id,
-                StatusOSId = chamado.StatusOSId,
-                ResponsavelId = chamado.SolicitanteId
-            };
+                throw new RegraInvalidaException(nameof(model.ChamadoId), "Só é possível avaliar chamados concluídos");
+            }
 
-            _context.Add(historico);
-            await _context.SaveChangesAsync();
-        }
-
-
-        public async Task AvaliarChamadoAsync(int chamadoId, int estrelas, string? comentario, int usuarioId, CancellationToken ct)
-        {
-
-            var chamado = await _context.Chamados.FindAsync(chamadoId)
-                ?? throw new KeyNotFoundException($"Chamado {chamadoId} não encontrado.");
-
-            if (chamado.SolicitanteId != usuarioId)
+            if (chamado.JaAvaliado)
             {
-                throw new UnauthorizedAccessException("Você não pode avaliar esse chamado.");
+                throw new RegraInvalidaException(nameof(model.ChamadoId), "Este chamado já foi avaliado");
             }
 
             var avaliacao = new AvaliacaoModel
             {
-                ChamadoId = chamadoId,
-                Estrelas = estrelas,
-                Comentario = comentario
+                ChamadoId = model.ChamadoId,
+                Estrelas = model.Estrelas,
+                Comentario = model.Comentario != null
+                ? model.Comentario.Trim()
+                : null
             };
             _context.Add(avaliacao);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(ct);
         }
 
-
-        public async Task CancelarChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct, bool isGestor = false)
+        /// <summary>
+        /// Reabre um chamado concluído e registra o motivo da reabertura.
+        /// </summary>
+        /// <param name="usuarioId">Identificador do solicitante responsável pela solicitação.</param>
+        /// <param name="model">Dados necessários para reabrir o chamado.</param>
+        /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
+        /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
+        public async Task ReabrirChamadoAsync(int usuarioId, MotivoChamadoViewModel model, CancellationToken ct)
         {
-            var chamado = await _context.Chamados.FindAsync(chamadoId)
-                ?? throw new KeyNotFoundException($"Chamado {chamadoId} não encontrado.");
+            var chamado = await _context.Chamados
+                .Include(c => c.Avaliacao)
+                .FirstOrDefaultAsync(c => c.Id == model.ChamadoId && c.SolicitanteId == usuarioId, ct);
 
-            if (chamado.SolicitanteId != usuarioId && !isGestor)
+            if (chamado is null)
             {
-                throw new UnauthorizedAccessException("Você não pode cancelar esse chamado.");
+                throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado não encontrado");
             }
 
-            chamado.StatusOSId = 5;
+            if (chamado.DataConclusao is null)
+            {
+                throw new RegraInvalidaException(nameof(model.ChamadoId), "Só é possível reabrir chamados concluídos");
+            }
 
-            var historico = new HistoricoChamadoModel
+            if (chamado.Confirmado == true)
+            {
+                throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado já foi confirmado");
+            }
+
+            chamado.StatusOSId = (int)EnumStatusChamado.Aberto;
+            chamado.DataConclusao = null;
+            
+            //Chamado reaberto precisa ser reatribuido também
+            chamado.Tecnico = null;
+            chamado.Gestor = null;
+
+            if (chamado.Avaliacao is not null)
+            {
+                _context.Remove(chamado.Avaliacao);
+            }
+
+            _context.Add(new HistoricoChamadoModel
+            {
+                ChamadoId = model.ChamadoId,
+                StatusOSId = chamado.StatusOSId,
+                ResponsavelId = usuarioId,
+                Descricao = model.Motivo.Trim()
+            });
+
+            await _context.SaveChangesAsync(ct);
+        }
+
+        /// <summary>
+        /// Confirma a conclusão de um chamado pertencente ao solicitante e registra a confirmação no histórico.
+        /// </summary>
+        /// <param name="usuarioId">Identificador do solicitante responsável pela confirmação.</param>
+        /// <param name="chamadoId">Identificador do chamado a confirmar.</param>
+        /// <param name="ct">Token que cancela a operação assíncrona.</param>
+        /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
+        public async Task ConfirmarChamadoAsync(int usuarioId, int chamadoId, CancellationToken ct)
+        {
+            var chamado = await _context.Chamados
+                .Include(c => c.StatusOS)
+                .FirstOrDefaultAsync(c => c.Id == chamadoId && c.SolicitanteId == usuarioId, ct);
+
+            if (chamado is null)
+            {
+                throw new RegraInvalidaException(nameof(chamadoId), "Chamado não encontrado");
+            }
+
+            if (chamado.DataConclusao is null)
+            {
+                throw new RegraInvalidaException(nameof(chamadoId), "Só é possível confirmar chamados concluídos");
+            }
+
+            if (chamado.StatusOS.PermiteConfirmacao == true)
+            {
+                chamado.Confirmado = true;
+            }
+
+            _context.Add(new HistoricoChamadoModel
             {
                 ChamadoId = chamado.Id,
                 StatusOSId = chamado.StatusOSId,
-                ResponsavelId = usuarioId
-            };
+                ResponsavelId = usuarioId,
+                Descricao = "Chamado confirmado"
+            });
 
-            _context.Add(historico);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(ct);
+        }
+
+
+        /// <summary>
+        /// Cancela um chamado solicitado pelo usuário.
+        /// </summary>
+        /// <param name="usuarioId">Identificador do usuário solicitante.</param>
+        /// <param name="model">Dados de cancelamento do chamado.</param>
+        /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
+        /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
+        public async Task CancelarChamadoAsync(int usuarioId, MotivoChamadoViewModel model, CancellationToken ct)
+        {
+            var chamado = await _context.Chamados
+                .Include(c => c.StatusOS)
+                .FirstOrDefaultAsync(c => c.Id == model.ChamadoId && c.SolicitanteId == usuarioId, ct);
+
+            if (chamado is null)
+            {
+                throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado não encontrado");
+            }
+
+            if (chamado.StatusOS.PermiteCancelar is false)
+            {
+                throw new RegraInvalidaException(nameof(model.ChamadoId), "Este chamado não pode mais ser cancelado");
+            }
+
+            chamado.StatusOSId = (int)EnumStatusChamado.Cancelado;
+
+            _context.Add(new HistoricoChamadoModel
+            {
+                ChamadoId = model.ChamadoId,
+                StatusOSId = chamado.StatusOSId,
+                ResponsavelId = chamado.SolicitanteId,
+                Descricao = model.Motivo.Trim()
+            });
+
+            await _context.SaveChangesAsync(ct);
         }
     }
 }

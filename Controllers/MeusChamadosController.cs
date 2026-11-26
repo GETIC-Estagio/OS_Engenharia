@@ -2,9 +2,10 @@
 using Microsoft.AspNetCore.Mvc;
 using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
-using OS_Engenharia.Models.ViewModel.MeusChamados;
 using OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados.AvaliarChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados.IndexChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados.ReabrirChamado;
 using OS_Engenharia.Services;
 using System.Security.Claims;
 
@@ -72,6 +73,7 @@ namespace OS_Engenharia.Controllers
         [HttpGet]
         public IActionResult Create() => View(new AbrirChamadoViewModel());
 
+
         /// <summary>
         /// Abre um chamado para o usuário autenticado.
         /// </summary>
@@ -135,6 +137,151 @@ namespace OS_Engenharia.Controllers
             return View(model);
         }
 
+        //==================================================
+        // RATING
+        //==================================================
+        
+        /// <summary>
+        /// Avalia um chamado informado pelo usuário.
+        /// </summary>
+        /// <remarks>Uma avaliação inválida ou uma violação de regra retorna uma mensagem de erro na
+        /// página de detalhes.</remarks>
+        /// <param name="model">Dados da avaliação do chamado.</param>
+        /// <param name="ct">Token para cancelar a operação.</param>
+        /// <returns>Uma resposta de redirecionamento para os detalhes do chamado.</returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Avaliar(AvaliarChamadoViewModel model, CancellationToken ct = default)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+                return Challenge();
 
+            if (!ModelState.IsValid)
+            {
+                TempData["Erro"] = "Avaliação Inválida";
+                return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+            }
+
+            try
+            {
+                await _chamadoService.AvaliarChamadoAsync(usuarioId, model, ct);
+                TempData["Sucesso"] = "Avaliação enviada";
+            }
+            catch (RegraInvalidaException ex)
+            {
+                TempData["Erro"] = ex.Message;
+            }
+            return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+        }
+
+        //==================================================
+        // REOPEN
+        //==================================================
+        
+        /// <summary>
+        /// Reabre um chamado para o usuário autenticado.
+        /// </summary>
+        /// <param name="model">Os dados necessários para reabrir o chamado.</param>
+        /// <param name="ct">Token usado para observar o cancelamento da operação.</param>
+        /// <returns>Redireciona para os detalhes do chamado ou solicita a autenticação do usuário.</returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reabrir(MotivoChamadoViewModel model, CancellationToken ct = default)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+                return Challenge();
+
+            if (!ModelState.IsValid)
+            {
+                TempData["Erro"] = "Ocorreu um erro ao processar a reabertura";
+                return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+            }
+
+            try
+            {
+                await _chamadoService.ReabrirChamadoAsync(usuarioId, model, ct);
+                TempData["Sucesso"] = "Chamado reaberto";
+            }
+            catch (RegraInvalidaException ex)
+            {
+                TempData["Erro"] = ex.Message;
+            }
+            return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+        }
+
+        //==================================================
+        // CONFIRM
+        //==================================================
+
+        /// <summary>
+        /// Confirma a conclusão de um chamado.
+        /// </summary>
+        /// <remarks>Adiciona uma mensagem de sucesso ou erro aos dados temporários.</remarks>
+        /// <param name="idChamado">Identificador do chamado a confirmar.</param>
+        /// <param name="ct">Token utilizado para cancelar a operação assíncrona.</param>
+        /// <returns>Um resultado que redireciona para os detalhes do chamado ou solicita autenticação.</returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Confirmar(int idChamado, CancellationToken ct = default)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+                return Challenge();
+
+            if (!ModelState.IsValid)
+            {
+                TempData["Erro"] = "Ocorreu um erro ao processar a confirmação";
+                return RedirectToAction(nameof(Details), new { id = idChamado });
+            }
+
+            try
+            {
+                await _chamadoService.ConfirmarChamadoAsync(usuarioId, idChamado, ct);
+                TempData["Sucesso"] = "Chamado concluído";
+            }
+            catch (RegraInvalidaException ex)
+            {
+                TempData["Erro"] = ex.Message;
+            }
+            return RedirectToAction(nameof(Details), new { id = idChamado });
+        }
+
+        //==================================================
+        // CANCEL
+        //==================================================
+        
+        /// <summary>
+        /// Cancela um chamado com base nas informações fornecidas.
+        /// </summary>
+        /// <remarks>Exige um usuário autenticado e retorna uma mensagem de sucesso ou erro por meio de
+        /// TempData.</remarks>
+        /// <param name="model">Dados utilizados para cancelar o chamado.</param>
+        /// <param name="ct">Token usado para observar o cancelamento da operação.</param>
+        /// <returns>Uma resposta que redireciona para os detalhes do chamado.</returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancelar(MotivoChamadoViewModel model, CancellationToken ct = default)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+                return Challenge();
+
+
+            if (!ModelState.IsValid)
+            {
+                TempData["Erro"] = "Ocorreu um erro ao processar o cancelamento";
+                return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+            }
+
+            try
+            {
+
+                await _chamadoService.CancelarChamadoAsync(usuarioId, model, ct);
+                TempData["Sucesso"] = "Chamado cancelado";
+            }
+            catch (RegraInvalidaException ex)
+            {
+                TempData["Erro"] = ex.Message;
+            }
+            return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+        }
     }
 }

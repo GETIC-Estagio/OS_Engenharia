@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OS_Engenharia.Data;
 using OS_Engenharia.Models;
-using OS_Engenharia.Models.ViewModel;
+using OS_Engenharia.Models.ViewModel.Account;
 using System.Security.Claims;
 
 namespace OS_Engenharia.Controllers

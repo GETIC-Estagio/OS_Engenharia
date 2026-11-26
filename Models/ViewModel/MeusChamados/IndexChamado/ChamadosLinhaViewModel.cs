@@ -1,7 +1,7 @@
 ﻿using OS_Engenharia.Models.BaseModels;
 using System.ComponentModel.DataAnnotations;
 
-namespace OS_Engenharia.Models.ViewModel.MeusChamados
+namespace OS_Engenharia.Models.ViewModel.MeusChamados.IndexChamado
 {
     /// <summary>
     /// Representa uma linha resumida de um chamado.

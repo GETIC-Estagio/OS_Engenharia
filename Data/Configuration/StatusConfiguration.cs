@@ -36,6 +36,11 @@ namespace OS_Engenharia.Data.Configuration
                 .HasColumnName("bPermiteEncerramento")
                 .HasDefaultValue(false)
                 .IsRequired();
+
+            builder.Property(x => x.PermiteCancelar)
+                .HasColumnName("bPermiteCancelar")
+                .HasDefaultValue(true)
+                .IsRequired();
         }
     }
 }

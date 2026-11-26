@@ -41,7 +41,7 @@ namespace OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado
         public AvaliacaoDetalhesViewModel? Avaliacao { get; set; } = null!;
 
         public bool PodeAvaliar =>
-            Avaliacao != null && Avaliacao.Estrelas <= 0 && ConcluidoEm != null;
+            Avaliacao != null && Avaliacao.Estrelas >= 5 && ConcluidoEm != null;
 
         public string Categoria { get; set; } = null!;
         public int Andar { get; set; }

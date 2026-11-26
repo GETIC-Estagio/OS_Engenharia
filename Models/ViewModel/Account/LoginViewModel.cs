@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace OS_Engenharia.Models.ViewModel
+namespace OS_Engenharia.Models.ViewModel.Account
 {
     public class LoginViewModel
     {

@@ -68,6 +68,10 @@ namespace OS_Engenharia.Data.Configuration
             builder.Property(x => x.DataConclusao)
                 .HasColumnName("dtDataConclusao");
 
+            builder.Property(x => x.Confirmado)
+                .HasColumnName("bConfirmado")
+                .IsRequired();
+
             builder.Property(x => x.Status).HasColumnName("iStatus").IsRequired().HasDefaultValue(1);
             builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao").HasDefaultValue();
             builder.Property(x => x.DataAtualizacao).HasColumnName("dtDataAtualizacao");

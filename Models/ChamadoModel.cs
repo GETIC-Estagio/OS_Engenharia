@@ -23,6 +23,8 @@ namespace OS_Engenharia.Models
 
         public DateTime? DataConclusao { get; set; }
 
+        public bool Confirmado { get; set; }
+
         // ======================================
         // Solicitante
         // ======================================
@@ -54,7 +56,7 @@ namespace OS_Engenharia.Models
         // ======================================
         // StatusOS
         // ======================================
-        public int StatusOSId { get; set; } = 1;
+        public int StatusOSId { get; set; } = (int)EnumStatusChamado.Aberto;
 
         public virtual StatusOSModel StatusOS { get; set; } = null!;
 
