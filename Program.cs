@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.EntityFrameworkCore;
 using OS_Engenharia.Data;
-using OS_Engenharia.Services;
 using OS_Engenharia.Services.Gestor;
+using OS_Engenharia.Services.MeusChamados;
 using OS_Engenharia.Services.Tecnico;
 
 namespace OS_Engenharia
@@ -22,7 +22,7 @@ namespace OS_Engenharia
 
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
             
-            builder.Services.AddScoped<IChamadoService, ChamadoService>();
+            builder.Services.AddScoped<IMeusChamadosService, MeusChamadosService>();
             builder.Services.AddScoped<ITecnicoChamadoService, TecnicoChamadoService>();
             builder.Services.AddScoped<IGestorChamadoService, GestorChamadoService>();
 

@@ -1,7 +1,7 @@
 ﻿using OS_Engenharia.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado
+namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
     /// <summary>
     /// Representa os detalhes completos de um chamado.
@@ -37,8 +37,8 @@ namespace OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado
             ConcluidoEm != null;
 
         public string Descricao { get; set; } = null!;
-        public List<HistoricoChamadoDetalhesViewModel> Historico { get; set; } = new();
-        public AvaliacaoDetalhesViewModel? Avaliacao { get; set; } = null!;
+        public List<HistoricoMeusChamadosDetalhesViewModel> Historico { get; set; } = new();
+        public AvaliacaoDetalhesMeusChamadosViewModel? Avaliacao { get; set; } = null!;
 
         public bool PodeAvaliar =>
             Avaliacao != null && Avaliacao.Estrelas >= 5 && ConcluidoEm != null;

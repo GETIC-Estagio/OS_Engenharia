@@ -2,11 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
-using OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.AvaliarChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.IndexChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.ReabrirChamado;
-using OS_Engenharia.Services;
+using OS_Engenharia.Models.ViewModel.MeusChamados;
+using OS_Engenharia.Services.MeusChamados;
 using System.Security.Claims;
 
 namespace OS_Engenharia.Controllers
@@ -15,9 +12,9 @@ namespace OS_Engenharia.Controllers
          + "," + nameof(EnumPerfil.Gestor))]
     public class MeusChamadosController : Controller
     {
-        private readonly IChamadoService _chamadoService;
+        private readonly IMeusChamadosService _chamadoService;
 
-        public MeusChamadosController(IChamadoService chamadoService)
+        public MeusChamadosController(IMeusChamadosService chamadoService)
         {
             _chamadoService = chamadoService;
         }
@@ -71,7 +68,7 @@ namespace OS_Engenharia.Controllers
         /// </summary>
         /// <returns>A view que contém um novo modelo de chamado.</returns>
         [HttpGet]
-        public IActionResult Create() => View(new AbrirChamadoViewModel());
+        public IActionResult Create() => View(new AbrirMeusChamadosViewModel());
 
 
         /// <summary>
@@ -83,7 +80,7 @@ namespace OS_Engenharia.Controllers
         /// desafio quando o usuário não pode ser identificado.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AbrirChamadoViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> Create(AbrirMeusChamadosViewModel model, CancellationToken ct = default)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
                 return Challenge();
@@ -151,7 +148,7 @@ namespace OS_Engenharia.Controllers
         /// <returns>Uma resposta de redirecionamento para os detalhes do chamado.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Avaliar(AvaliarChamadoViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> Avaliar(AvaliarMeusChamadosViewModel model, CancellationToken ct = default)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
                 return Challenge();
@@ -186,7 +183,7 @@ namespace OS_Engenharia.Controllers
         /// <returns>Redireciona para os detalhes do chamado ou solicita a autenticação do usuário.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reabrir(MotivoChamadoViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> Reabrir(MotivoMeusChamadoViewModel model, CancellationToken ct = default)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
                 return Challenge();
@@ -259,7 +256,7 @@ namespace OS_Engenharia.Controllers
         /// <returns>Uma resposta que redireciona para os detalhes do chamado.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cancelar(MotivoChamadoViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> Cancelar(MotivoMeusChamadoViewModel model, CancellationToken ct = default)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
                 return Challenge();

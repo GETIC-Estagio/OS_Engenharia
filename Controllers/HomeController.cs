@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using OS_Engenharia.Models;
+using OS_Engenharia.Models.Entities;
 using System.Diagnostics;
 
 namespace OS_Engenharia.Controllers

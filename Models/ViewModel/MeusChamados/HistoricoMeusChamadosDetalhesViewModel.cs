@@ -1,9 +1,9 @@
-﻿namespace OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado
+﻿namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
     /// <summary>
     /// Representa os detalhes de um registro no histórico de um chamado.
     /// </summary>
-    public class HistoricoChamadoDetalhesViewModel
+    public class HistoricoMeusChamadosDetalhesViewModel
     {
         public string Status { get; set; } = null!;
         public DateTime Data { get; set; }

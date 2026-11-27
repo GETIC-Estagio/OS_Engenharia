@@ -3,22 +3,19 @@ using OS_Engenharia.Data;
 using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
 using OS_Engenharia.Models;
-using OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.AvaliarChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.IndexChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.ReabrirChamado;
+using OS_Engenharia.Models.Entities;
+using OS_Engenharia.Models.ViewModel.MeusChamados;
 
-namespace OS_Engenharia.Services
+namespace OS_Engenharia.Services.MeusChamados
 {
     /// <summary>
     /// Fornece operações relacionadas aos chamados de manutenção.
     /// </summary>
-    public class ChamadoService : IChamadoService
+    public class MeusChamadosService : IMeusChamadosService
     {
         private readonly DefaultContext _context;
 
-        public ChamadoService(DefaultContext context)
+        public MeusChamadosService(DefaultContext context)
         {
             _context = context;
         }
@@ -100,7 +97,7 @@ namespace OS_Engenharia.Services
         /// <param name="model">Dados utilizados para abrir o chamado.</param>
         /// <param name="ct">Token para monitorar o cancelamento da operação.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona. O resultado contém o identificador do chamado aberto.</returns>
-        public async Task<int> AbrirChamadoAsync(int usuarioId, AbrirChamadoViewModel model, CancellationToken ct)
+        public async Task<int> AbrirChamadoAsync(int usuarioId, AbrirMeusChamadosViewModel model, CancellationToken ct)
         {
             await using var transacao = await _context.Database.BeginTransactionAsync(ct);
 
@@ -170,7 +167,7 @@ namespace OS_Engenharia.Services
                     Sala = c.Sala,
                     Historico = c.Historico
                         .OrderByDescending(h => h.DataCriacao)
-                        .Select(h => new HistoricoChamadoDetalhesViewModel
+                        .Select(h => new HistoricoMeusChamadosDetalhesViewModel
                         {
                             Status = h.StatusOS.Nome,
                             Data = h.DataCriacao,
@@ -178,7 +175,7 @@ namespace OS_Engenharia.Services
                             Descricao = h.Descricao
                         })
                         .ToList(),
-                    Avaliacao = c.Avaliacao == null ? null : new AvaliacaoDetalhesViewModel
+                    Avaliacao = c.Avaliacao == null ? null : new AvaliacaoDetalhesMeusChamadosViewModel
                     {
                         Estrelas = c.Avaliacao.Estrelas,
                         Comentario = c.Avaliacao.Comentario
@@ -194,7 +191,7 @@ namespace OS_Engenharia.Services
         /// <param name="model">Dados da avaliação do chamado.</param>
         /// <param name="ct">Token para observar o cancelamento da operação.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        public async Task AvaliarChamadoAsync(int usuarioId, AvaliarChamadoViewModel model, CancellationToken ct)
+        public async Task AvaliarChamadoAsync(int usuarioId, AvaliarMeusChamadosViewModel model, CancellationToken ct)
         {
 
             var chamado = await _context.Chamados
@@ -240,7 +237,7 @@ namespace OS_Engenharia.Services
         /// <param name="model">Dados necessários para reabrir o chamado.</param>
         /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        public async Task ReabrirChamadoAsync(int usuarioId, MotivoChamadoViewModel model, CancellationToken ct)
+        public async Task ReabrirChamadoAsync(int usuarioId, MotivoMeusChamadoViewModel model, CancellationToken ct)
         {
             var chamado = await _context.Chamados
                 .Include(c => c.Avaliacao)
@@ -331,7 +328,7 @@ namespace OS_Engenharia.Services
         /// <param name="model">Dados de cancelamento do chamado.</param>
         /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        public async Task CancelarChamadoAsync(int usuarioId, MotivoChamadoViewModel model, CancellationToken ct)
+        public async Task CancelarChamadoAsync(int usuarioId, MotivoMeusChamadoViewModel model, CancellationToken ct)
         {
             var chamado = await _context.Chamados
                 .Include(c => c.StatusOS)

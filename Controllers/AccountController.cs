@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OS_Engenharia.Data;
-using OS_Engenharia.Models;
+using OS_Engenharia.Models.Entities;
 using OS_Engenharia.Models.ViewModel.Account;
 using System.Security.Claims;
 

@@ -1,4 +1,4 @@
-namespace OS_Engenharia.Models
+namespace OS_Engenharia.Models.Entities
 {
     /// <summary>
     /// Fornece os dados de identificação da solicitação para a página de erro.

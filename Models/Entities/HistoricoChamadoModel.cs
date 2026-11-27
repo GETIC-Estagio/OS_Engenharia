@@ -1,8 +1,7 @@
-﻿
-using OS_Engenharia.Models.BaseModels;
+﻿using OS_Engenharia.Models.BaseModels;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace OS_Engenharia.Models
+namespace OS_Engenharia.Models.Entities
 {
     /// <summary>
     /// Registra alterações de status e observações associadas a um chamado.

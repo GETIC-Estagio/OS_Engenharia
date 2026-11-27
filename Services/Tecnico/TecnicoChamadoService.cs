@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using OS_Engenharia.Data;
 using OS_Engenharia.Models;
+using OS_Engenharia.Models.Entities;
 
 namespace OS_Engenharia.Services.Tecnico
 {

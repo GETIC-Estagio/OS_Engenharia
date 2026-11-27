@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace OS_Engenharia.Models.ViewModel.MeusChamados.IndexChamado
+namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
     /// <summary>
     /// Representa o estado, os filtros e a paginação da consulta de chamados.

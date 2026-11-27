@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace OS_Engenharia.Models.ViewModel.MeusChamados.AvaliarChamado
+namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
-    public class AvaliarChamadoViewModel
+    public class AvaliarMeusChamadosViewModel
     {
         [Required]
         [Range(1, 5)]

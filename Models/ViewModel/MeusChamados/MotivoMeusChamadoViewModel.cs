@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace OS_Engenharia.Models.ViewModel.MeusChamados.ReabrirChamado
+namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
-    public class MotivoChamadoViewModel
+    public class MotivoMeusChamadoViewModel
     {
         [Required]
         public int ChamadoId { get; set; }

@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado
+namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
-    public class AbrirChamadoViewModel
+    public class AbrirMeusChamadosViewModel
     {
         [Required]
         public int CategoriaId { get; set; }

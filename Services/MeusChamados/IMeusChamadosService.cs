@@ -1,16 +1,12 @@
 ﻿using OS_Engenharia.Models;
-using OS_Engenharia.Models.ViewModel.MeusChamados.AbrirChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.AvaliarChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.DetalhesChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.IndexChamado;
-using OS_Engenharia.Models.ViewModel.MeusChamados.ReabrirChamado;
+using OS_Engenharia.Models.ViewModel.MeusChamados;
 
-namespace OS_Engenharia.Services
+namespace OS_Engenharia.Services.MeusChamados
 {
     /// <summary>
     /// Define as operações de gerenciamento de chamados disponíveis a todos os usuário.
     /// </summary>
-    public interface IChamadoService
+    public interface IMeusChamadosService
     {
         /// <summary>
         /// Lista os chamados associados a um usuário com filtros de busca e status, aplicando paginação.
@@ -33,7 +29,7 @@ namespace OS_Engenharia.Services
         /// <param name="model">Dados utilizados para abrir o chamado.</param>
         /// <param name="ct">Token para monitorar o cancelamento da operação.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona. O resultado contém o identificador do chamado aberto.</returns>
-        Task <int> AbrirChamadoAsync(int usuarioId, AbrirChamadoViewModel model, CancellationToken ct);
+        Task <int> AbrirChamadoAsync(int usuarioId, AbrirMeusChamadosViewModel model, CancellationToken ct);
 
         /// <summary>
         /// Obtém os detalhes de um chamado para o usuário especificado.
@@ -51,7 +47,7 @@ namespace OS_Engenharia.Services
         /// <param name="model">Dados da avaliação do chamado.</param>
         /// <param name="ct">Token para observar o cancelamento da operação.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        Task AvaliarChamadoAsync(int usuarioId, AvaliarChamadoViewModel model, CancellationToken ct);
+        Task AvaliarChamadoAsync(int usuarioId, AvaliarMeusChamadosViewModel model, CancellationToken ct);
 
         /// <summary>
         /// Reabre um chamado concluído e registra o motivo da reabertura.
@@ -60,7 +56,7 @@ namespace OS_Engenharia.Services
         /// <param name="model">Dados necessários para reabrir o chamado.</param>
         /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        Task ReabrirChamadoAsync(int usuarioId, MotivoChamadoViewModel model, CancellationToken ct);
+        Task ReabrirChamadoAsync(int usuarioId, MotivoMeusChamadoViewModel model, CancellationToken ct);
 
         /// <summary>
         /// Confirma a conclusão de um chamado pertencente ao solicitante e registra a confirmação no histórico.
@@ -78,6 +74,6 @@ namespace OS_Engenharia.Services
         /// <param name="model">Dados de cancelamento do chamado.</param>
         /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        Task CancelarChamadoAsync(int usuarioId, MotivoChamadoViewModel model, CancellationToken ct);
+        Task CancelarChamadoAsync(int usuarioId, MotivoMeusChamadoViewModel model, CancellationToken ct);
     }
 }
