@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using OS_Engenharia.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
@@ -8,8 +9,7 @@ namespace OS_Engenharia.Models.ViewModel.MeusChamados
         public int CategoriaId { get; set; }
 
         [Required]
-        [Range(0, 3)]
-        public int Andar { get; set; }
+        public EnumAndar Andar { get; set; }
 
         [Required]
         [StringLength(GlobalVariables.ROOM)]

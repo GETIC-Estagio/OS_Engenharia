@@ -2,7 +2,7 @@
 
 namespace OS_Engenharia.Services.Gestor
 {
-    public interface IGestorChamadoService
+    public interface IAtribuirChamadosService
     {
         //Task<List<ChamadoModel>> ListarTodosChamadosAsync();
         Task AtribuirChamado(int chamadoId, int tecnicoId, int gestorId);

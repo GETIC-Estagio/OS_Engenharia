@@ -6,7 +6,7 @@ namespace OS_Engenharia.Models.ViewModel.MeusChamados
     /// <summary>
     /// Representa os detalhes completos de um chamado.
     /// </summary>
-    public class DetalhesChamadoViewModel
+    public class DetalhesMeusChamadoViewModel
     {
         public int Id { get; set; }
         public string Protocolo { get; set; } = null!;
@@ -41,7 +41,7 @@ namespace OS_Engenharia.Models.ViewModel.MeusChamados
         public AvaliacaoDetalhesMeusChamadosViewModel? Avaliacao { get; set; } = null!;
 
         public bool PodeAvaliar =>
-            Avaliacao != null && Avaliacao.Estrelas >= 5 && ConcluidoEm != null;
+            Concluido && Avaliacao is null;
 
         public string Categoria { get; set; } = null!;
         public int Andar { get; set; }

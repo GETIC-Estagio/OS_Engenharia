@@ -4,11 +4,11 @@ using OS_Engenharia.Models.Entities;
 
 namespace OS_Engenharia.Services.Gestor
 {
-    public class GestorChamadoService : IGestorChamadoService
+    public class AtribuirChamadosService : IAtribuirChamadosService
     {
         private readonly DefaultContext _context;
 
-        public GestorChamadoService(DefaultContext context)
+        public AtribuirChamadosService(DefaultContext context)
         {
             _context = context;
         }

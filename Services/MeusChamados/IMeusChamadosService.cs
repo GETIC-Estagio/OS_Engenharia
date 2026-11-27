@@ -38,7 +38,7 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="usuarioId">Identificador do usuário autorizado a consultar o chamado.</param>
         /// <param name="ct">Token utilizado para cancelar a operação.</param>
         /// <returns>Os detalhes do chamado ou null quando o chamado não existir ou não estiver acessível ao usuário.</returns>
-        Task<DetalhesChamadoViewModel?> DetalhesChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct);
+        Task<DetalhesMeusChamadoViewModel?> DetalhesChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct);
 
         /// <summary>
         /// Avalia um chamado concluído do solicitante.

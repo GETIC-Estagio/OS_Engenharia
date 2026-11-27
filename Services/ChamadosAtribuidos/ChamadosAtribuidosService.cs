@@ -5,11 +5,11 @@ using OS_Engenharia.Models.Entities;
 
 namespace OS_Engenharia.Services.Tecnico
 {
-    public class TecnicoChamadoService : ITecnicoChamadoService
+    public class ChamadosAtribuidosService : IChamadosAtribuidosService
     {
         private readonly DefaultContext _context;
 
-        public TecnicoChamadoService(DefaultContext context)
+        public ChamadosAtribuidosService(DefaultContext context)
         {
             _context = context;
         }

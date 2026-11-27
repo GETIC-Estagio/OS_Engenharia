@@ -23,8 +23,8 @@ namespace OS_Engenharia
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
             
             builder.Services.AddScoped<IMeusChamadosService, MeusChamadosService>();
-            builder.Services.AddScoped<ITecnicoChamadoService, TecnicoChamadoService>();
-            builder.Services.AddScoped<IGestorChamadoService, GestorChamadoService>();
+            builder.Services.AddScoped<IChamadosAtribuidosService, ChamadosAtribuidosService>();
+            builder.Services.AddScoped<IAtribuirChamadosService, AtribuirChamadosService>();
 
             var app = builder.Build();
 

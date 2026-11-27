@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using OS_Engenharia.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
@@ -13,7 +14,7 @@ namespace OS_Engenharia.Models.ViewModel.MeusChamados
         public string? Busca { get; set; }
 
         public int ItensPorPagina { get; set; } = 10;
-        public int Status { get; set; } = 0; //Todos
+        public EnumStatusChamado? Status { get; set; } //null = todos
         public int PaginaAtual { get; set; } = 1;
         public int TotalItens { get; set; }
         public int TotalPaginas => ItensPorPagina > 0

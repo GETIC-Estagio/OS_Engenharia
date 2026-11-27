@@ -11,4 +11,9 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Models\ViewModel\ChamadosAtribuidos\" />
+    <Folder Include="Models\ViewModel\AtribuirChamados\" />
+  </ItemGroup>
+
 </Project>
