@@ -34,7 +34,7 @@ namespace OS_Engenharia.Controllers
         /// <returns>Uma resposta que exibe os chamados do usuário ou solicita autenticação.</returns>
         [HttpGet]
         public async Task<IActionResult> Index(
-        string? busca, int status = 0, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
+            string? busca, int status = 0, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
                 return Challenge();
@@ -46,11 +46,11 @@ namespace OS_Engenharia.Controllers
             var (linhas, total, paginaAtual) = await _chamadoService
                 .ListarChamadoUsuarioAsync(usuarioId, busca, status, pagina, itensPorPagina, ct);
 
-            var model = new MeusChamadosViewModel
+            var model = new MeusChamadosDetalhesViewModel
             {
                 Linhas = linhas,
                 Busca = busca,
-                Status = status,
+                Status = (EnumStatusChamado)status,
                 PaginaAtual = paginaAtual,
                 ItensPorPagina = itensPorPagina,
                 TotalItens = total

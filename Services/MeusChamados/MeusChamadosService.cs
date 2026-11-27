@@ -31,7 +31,7 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="ct">Token usado para cancelar a operação.</param>
         /// <returns>Uma tupla contendo a lista de chamados da página solicitada, o total de chamados encontrados e o número da
         /// página atual.</returns>
-        public async Task<(List<ChamadoLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
+        public async Task<(List<MeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
             int usuarioId, string? busca, int status, int pagina, int itensPorPagina, CancellationToken ct)
         {
             var consulta = _context.Chamados.Where(c => c.SolicitanteId == usuarioId);
@@ -54,7 +54,7 @@ namespace OS_Engenharia.Services.MeusChamados
                 .ThenByDescending(c => c.Id)
                 .Skip((pagina - 1) * itensPorPagina)
                 .Take(itensPorPagina)
-                .Select(c => new ChamadoLinhaViewModel
+                .Select(c => new MeusChamadosLinhaViewModel
                 {
                     Id = c.Id,
                     Protocolo = c.Protocolo,
@@ -112,7 +112,7 @@ namespace OS_Engenharia.Services.MeusChamados
             {
                 SolicitanteId = usuarioId,
                 CategoriaId = model.CategoriaId,
-                Andar = model.Andar,
+                Andar = (int)model.Andar,
                 Sala = model.Sala,
                 Descricao = model.Descricao,
                 Protocolo = protocolo

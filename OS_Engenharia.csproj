@@ -7,12 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.14" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\ViewModel\ChamadosAtribuidos\" />
     <Folder Include="Models\ViewModel\AtribuirChamados\" />
   </ItemGroup>
 

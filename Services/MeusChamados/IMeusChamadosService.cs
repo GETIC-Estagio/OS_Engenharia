@@ -19,7 +19,7 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="ct">Token usado para cancelar a operação.</param>
         /// <returns>Uma tupla contendo a lista de chamados da página solicitada, o total de chamados encontrados e o número da
         /// página atual.</returns>
-        Task<(List<ChamadoLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
+        Task<(List<MeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
             int usuarioId, string? busca, int status, int pagina, int itensPorPagina, CancellationToken ct);
    
         /// <summary>
