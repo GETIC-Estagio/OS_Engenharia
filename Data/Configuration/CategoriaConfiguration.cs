@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using OS_Engenharia.Enums;
 using OS_Engenharia.Models.Entities;
 
 namespace OS_Engenharia.Data.Configuration
@@ -30,7 +31,7 @@ namespace OS_Engenharia.Data.Configuration
             builder.Property(x => x.CategoriaPaiId)
                 .HasColumnName("iIdPai");
 
-            builder.Property(x => x.Status).HasColumnName("iStatus").IsRequired().HasDefaultValue(1);
+            builder.Property(x => x.Status).HasColumnName("iStatus").IsRequired();
             builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao");
             builder.Property(x => x.DataAtualizacao).HasColumnName("dtDataAtualizacao");
 

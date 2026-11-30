@@ -9,6 +9,6 @@ namespace OS_Engenharia.Models.BaseModels
     public abstract class CRUDModel : BaseLogModel
     {
         public DateTime? DataAtualizacao { get; set; }
-        public EnumStatus Status { get; set; }
+        public EnumStatus Status { get; set; } = EnumStatus.Ativo;
     }
 }

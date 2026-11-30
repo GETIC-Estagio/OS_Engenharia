@@ -15,7 +15,7 @@ namespace OS_Engenharia.Models.Entities
 
         public string SenhaHash { get; set; } = null!;
 
-        public EnumPerfil Perfil { get; set; }
+        public EnumPerfil Perfil { get; set; } = EnumPerfil.Solicitante;
 
         public int? SetorId { get; set; }
 

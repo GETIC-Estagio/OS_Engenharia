@@ -36,7 +36,7 @@ namespace OS_Engenharia.Data.Configuration
 
             builder.Property(x => x.Descricao)
                 .HasColumnName("sDescricao")
-                .HasDefaultValue(GlobalVariables.DESCRIPTION);
+                .HasMaxLength(GlobalVariables.DESCRIPTION);
 
             builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao");
             
