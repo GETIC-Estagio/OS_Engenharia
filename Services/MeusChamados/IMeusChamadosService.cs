@@ -1,5 +1,4 @@
-﻿using OS_Engenharia.Models;
-using OS_Engenharia.Models.ViewModel.MeusChamados;
+﻿using OS_Engenharia.Models.ViewModel.MeusChamados;
 
 namespace OS_Engenharia.Services.MeusChamados
 {

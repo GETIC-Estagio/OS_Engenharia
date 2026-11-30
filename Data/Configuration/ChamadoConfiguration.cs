@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using OS_Engenharia.Enums;
 using OS_Engenharia.Models.Entities;
 
 namespace OS_Engenharia.Data.Configuration

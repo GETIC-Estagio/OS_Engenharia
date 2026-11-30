@@ -1,5 +1,4 @@
 ﻿using OS_Engenharia.Enums;
-using System.ComponentModel.DataAnnotations;
 
 namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {

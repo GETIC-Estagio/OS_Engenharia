@@ -1,6 +1,5 @@
 ﻿using OS_Engenharia.Enums;
 using OS_Engenharia.Models.BaseModels;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OS_Engenharia.Models.Entities
 {
@@ -19,7 +18,7 @@ namespace OS_Engenharia.Models.Entities
 
         public string Sala { get; set; } = null!;
 
-        public EnumPrioridade Prioridade { get; set; }
+        public EnumPrioridade? Prioridade { get; set; }
 
         public DateTime? DataConclusao { get; set; }
 

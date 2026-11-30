@@ -58,5 +58,6 @@ nunit-*.xml
 
 #other environment variables
 appsettings.json
+*.user
 
 .vs

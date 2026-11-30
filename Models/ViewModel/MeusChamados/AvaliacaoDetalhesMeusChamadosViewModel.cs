@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace OS_Engenharia.Models.ViewModel.MeusChamados
+﻿namespace OS_Engenharia.Models.ViewModel.MeusChamados
 {
     /// <summary>
     /// Representa os dados de avaliação de um chamado.

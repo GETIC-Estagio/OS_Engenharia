@@ -2,7 +2,6 @@
 using OS_Engenharia.Data;
 using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
-using OS_Engenharia.Models;
 using OS_Engenharia.Models.Entities;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
 
@@ -118,7 +117,6 @@ namespace OS_Engenharia.Services.MeusChamados
                 Sala = model.Sala,
                 Descricao = model.Descricao,
                 Protocolo = protocolo
-                //Status é default aberto( = 1)
             };
 
             _context.Add(chamado);
@@ -255,17 +253,19 @@ namespace OS_Engenharia.Services.MeusChamados
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Só é possível reabrir chamados concluídos");
             }
 
-            if (chamado.Confirmado == true)
+            if (chamado.Confirmado)
             {
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado já foi confirmado");
             }
 
             chamado.StatusOSId = (int)EnumStatusChamado.Aberto;
             chamado.DataConclusao = null;
-            
+            chamado.Prazo = null;
+            chamado.DataAtualizacao = DateTime.Now;
+
             //Chamado reaberto precisa ser reatribuido também
-            chamado.Tecnico = null;
-            chamado.Gestor = null;
+            chamado.TecnicoId = null;
+            chamado.GestorId = null;
 
             if (chamado.Avaliacao is not null)
             {
@@ -306,10 +306,13 @@ namespace OS_Engenharia.Services.MeusChamados
                 throw new RegraInvalidaException(nameof(chamadoId), "Só é possível confirmar chamados concluídos");
             }
 
-            if (chamado.StatusOS.PermiteConfirmacao == true)
+            if (!chamado.StatusOS.PermiteConfirmacao)
             {
-                chamado.Confirmado = true;
+                throw new RegraInvalidaException(nameof(chamadoId), "Esse chamado não pode ser confirmado");   
             }
+            
+            chamado.Confirmado = true;
+            chamado.DataAtualizacao = DateTime.Now;
 
             _context.Add(new HistoricoChamadoModel
             {
@@ -321,7 +324,6 @@ namespace OS_Engenharia.Services.MeusChamados
 
             await _context.SaveChangesAsync(ct);
         }
-
 
         /// <summary>
         /// Cancela um chamado solicitado pelo usuário.
@@ -347,6 +349,7 @@ namespace OS_Engenharia.Services.MeusChamados
             }
 
             chamado.StatusOSId = (int)EnumStatusChamado.Cancelado;
+            chamado.DataAtualizacao = DateTime.Now;
 
             _context.Add(new HistoricoChamadoModel
             {

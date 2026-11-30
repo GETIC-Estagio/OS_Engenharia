@@ -1,5 +1,4 @@
 ﻿using OS_Engenharia.Enums;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OS_Engenharia.Models.BaseModels
 {

@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using OS_Engenharia.Models.Entities;
-using System.Security.Cryptography.X509Certificates;
 
 namespace OS_Engenharia.Data
 {
