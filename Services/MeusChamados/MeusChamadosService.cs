@@ -76,10 +76,11 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <remarks>Incrementa atomicamente o contador existente ou inicia um novo contador para o
         /// ano.</remarks>
         /// <param name="ano">Ano associado ao número do protocolo.</param>
+        /// <param name="ct">Token para monitorar o cancelamento da operação.</param>
         /// <returns>Um número de protocolo no formato "ano-número", com quatro dígitos no valor sequencial.</returns>
-        private async Task<string> ProximoNumeroProtocoloAsync(int ano)
+        private async Task<string> ProximoNumeroProtocoloAsync(int ano, CancellationToken ct)
         {
-            return await _context.Database
+            var resultado = await _context.Database
                 .SqlQuery<string>($"""
                 insert into "os_tbContadorProtocolo" ("iAno", "iUltimoNumero")
                 values ({ano}, 1)
@@ -87,7 +88,8 @@ namespace OS_Engenharia.Services.MeusChamados
                 do update set "iUltimoNumero" = "os_tbContadorProtocolo"."iUltimoNumero" + 1
                 returning "iAno"::text || '-' || lpad("iUltimoNumero"::text, 4, '0') as "Value"
                 """)
-                .SingleAsync();
+                .ToListAsync(ct);
+            return resultado.Single();
         }
 
         /// <summary>
@@ -101,12 +103,12 @@ namespace OS_Engenharia.Services.MeusChamados
         {
             await using var transacao = await _context.Database.BeginTransactionAsync(ct);
 
-            var protocolo = await ProximoNumeroProtocoloAsync(DateTime.Now.Year);
-
             if (!await _context.Categorias.AnyAsync(c => c.Id == model.CategoriaId, ct))
             {
                 throw new RegraInvalidaException(nameof(model.CategoriaId),"Categoria Inválida");
             }
+
+            var protocolo = await ProximoNumeroProtocoloAsync(DateTime.Now.Year, ct);
             
             var chamado = new ChamadoModel
             {
