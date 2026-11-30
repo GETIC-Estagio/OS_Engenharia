@@ -34,7 +34,7 @@ namespace OS_Engenharia.Controllers
         /// <returns>Uma resposta que exibe os chamados do usuário ou solicita autenticação.</returns>
         [HttpGet]
         public async Task<IActionResult> Index(
-            string? busca, int status = 0, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
+            string? busca, int? status = null, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
                 return Challenge();
@@ -50,7 +50,9 @@ namespace OS_Engenharia.Controllers
             {
                 Linhas = linhas,
                 Busca = busca,
-                Status = (EnumStatusChamado)status,
+                Status = status is not null
+                ? (EnumStatusChamado)status
+                : null,
                 PaginaAtual = paginaAtual,
                 ItensPorPagina = itensPorPagina,
                 TotalItens = total

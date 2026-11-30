@@ -19,7 +19,7 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <returns>Uma tupla contendo a lista de chamados da página solicitada, o total de chamados encontrados e o número da
         /// página atual.</returns>
         Task<(List<MeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
-            int usuarioId, string? busca, int status, int pagina, int itensPorPagina, CancellationToken ct);
+            int usuarioId, string? busca, int? status, int pagina, int itensPorPagina, CancellationToken ct);
    
         /// <summary>
         /// Abre um novo chamado.

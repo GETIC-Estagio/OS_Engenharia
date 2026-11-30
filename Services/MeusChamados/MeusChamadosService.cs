@@ -31,13 +31,13 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <returns>Uma tupla contendo a lista de chamados da página solicitada, o total de chamados encontrados e o número da
         /// página atual.</returns>
         public async Task<(List<MeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
-            int usuarioId, string? busca, int status, int pagina, int itensPorPagina, CancellationToken ct)
+            int usuarioId, string? busca, int? status, int pagina, int itensPorPagina, CancellationToken ct)
         {
             var consulta = _context.Chamados.Where(c => c.SolicitanteId == usuarioId);
 
-            // status = 0
+            // status = null
             // mostra todos
-            if (status != 0)
+            if (status is not null)
                 consulta = consulta.Where(c => c.StatusOSId == status);
 
             if (!string.IsNullOrWhiteSpace(busca))
