@@ -41,17 +41,17 @@ namespace OS_Engenharia.Data.Configuration
             builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao");
             
             builder.HasOne(x => x.Chamado)
-                .WithMany()
+                .WithMany(x => x.Historico)
                 .HasForeignKey(x => x.ChamadoId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.StatusOS)
-                .WithMany()
+                .WithMany(x => x.HistoricoChamados)
                 .HasForeignKey(x => x.StatusOSId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.Responsavel)
-                .WithMany()
+                .WithMany(x => x.HistoricoChamados)
                 .HasForeignKey(x => x.ResponsavelId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

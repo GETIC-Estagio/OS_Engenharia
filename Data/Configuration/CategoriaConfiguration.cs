@@ -34,8 +34,8 @@ namespace OS_Engenharia.Data.Configuration
             builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao");
             builder.Property(x => x.DataAtualizacao).HasColumnName("dtDataAtualizacao");
 
-            builder.HasOne(x => x.Categorias)
-            .WithMany()
+            builder.HasOne(x => x.CategoriaPai)
+            .WithMany(x => x.Subcategorias)
             .HasForeignKey(x => x.CategoriaPaiId)
             .OnDelete(DeleteBehavior.Restrict);
         }

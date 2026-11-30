@@ -39,7 +39,7 @@ namespace OS_Engenharia.Data.Configuration
 
             builder.Property(x => x.PermiteCancelar)
                 .HasColumnName("bPermiteCancelar")
-                .HasDefaultValue(true)
+                .HasDefaultValue(false)
                 .IsRequired();
         }
     }

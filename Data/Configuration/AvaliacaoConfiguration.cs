@@ -35,7 +35,7 @@ namespace OS_Engenharia.Data.Configuration
                 .HasMaxLength(GlobalVariables.COMMENTARY);
 
             builder.HasOne(x => x.Chamado)
-                .WithOne()
+                .WithOne(x => x.Avaliacao)
                 .HasForeignKey<AvaliacaoModel>(x => x.ChamadoId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

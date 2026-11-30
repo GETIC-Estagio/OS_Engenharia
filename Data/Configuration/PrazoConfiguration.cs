@@ -36,7 +36,7 @@ namespace OS_Engenharia.Data.Configuration
                 .IsRequired();
 
             builder.HasOne(x => x.Usuario)
-                .WithMany()
+                .WithMany(x => x.Prazos)
                 .HasForeignKey(x => x.GestorId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

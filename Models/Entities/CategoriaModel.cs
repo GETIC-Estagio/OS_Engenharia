@@ -13,7 +13,7 @@ namespace OS_Engenharia.Models.Entities
         /// <summary>
         /// Lista de categorias filha
         /// </summary>
-        public virtual ICollection<CategoriaModel>? Categorias { get; set; } = new List<CategoriaModel>();
+        public virtual ICollection<CategoriaModel>? Subcategorias { get; set; } = new List<CategoriaModel>();
 
         public int? CategoriaPaiId { get; set; }
 

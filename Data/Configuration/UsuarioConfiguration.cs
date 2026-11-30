@@ -50,7 +50,7 @@ namespace OS_Engenharia.Data.Configuration
             builder.Property(x => x.DataAtualizacao).HasColumnName("dtDataAtualizacao");
 
             builder.HasOne(x => x.Setor)
-                .WithMany()
+                .WithMany(x => x.Usuarios)
                 .HasForeignKey(x => x.SetorId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

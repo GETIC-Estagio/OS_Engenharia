@@ -77,27 +77,27 @@ namespace OS_Engenharia.Data.Configuration
             builder.Property(x => x.DataAtualizacao).HasColumnName("dtDataAtualizacao");
 
             builder.HasOne(x => x.Solicitante)
-                .WithMany()
+                .WithMany(x => x.ChamadosComoSolicitante)
                 .HasForeignKey(x => x.SolicitanteId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.Tecnico)
-                .WithMany()
+                .WithMany(x => x.ChamadosComoTecnico)
                 .HasForeignKey(x => x.TecnicoId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.Gestor)
-                .WithMany()
+                .WithMany(x => x.ChamadosComoGestor)
                 .HasForeignKey(x => x.GestorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.Categoria)
-                .WithMany()
+                .WithMany(x => x.Chamados)
                 .HasForeignKey(x => x.CategoriaId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.StatusOS)
-                .WithMany()
+                .WithMany(x => x.Chamados)
                 .HasForeignKey(x => x.StatusOSId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

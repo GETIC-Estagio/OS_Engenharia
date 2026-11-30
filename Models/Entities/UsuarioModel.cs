@@ -23,7 +23,11 @@ namespace OS_Engenharia.Models.Entities
 
         public virtual ICollection<PrazoPadraoModel>? Prazos { get; set; } = new List<PrazoPadraoModel>();
 
-        public virtual ICollection<ChamadoModel>? Chamados { get; set; } = new List<ChamadoModel>();
+        public virtual ICollection<ChamadoModel>? ChamadosComoSolicitante { get; set; } = new List<ChamadoModel>();
+
+        public virtual ICollection<ChamadoModel>? ChamadosComoTecnico { get; set; } = new List<ChamadoModel>();
+
+        public virtual ICollection<ChamadoModel>? ChamadosComoGestor { get; set; } = new List<ChamadoModel>();
 
         public virtual ICollection<HistoricoChamadoModel>? HistoricoChamados { get; set; } = new List<HistoricoChamadoModel>();
     }
