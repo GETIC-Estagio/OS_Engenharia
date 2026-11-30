@@ -10,6 +10,9 @@ using System.Security.Claims;
 
 namespace OS_Engenharia.Controllers
 {
+    /// <summary>
+    /// Provem autenticação de usuário, gerenciamento de sessão, e ações de controle de acesso.
+    /// </summary>
     public class AccountController : Controller
     {
         private readonly DefaultContext _context;
@@ -19,16 +22,27 @@ namespace OS_Engenharia.Controllers
             _context = context;
         }
 
+        /// <summary>
+        /// Mostra a view de login.
+        /// </summary>
         [HttpGet]
         public IActionResult Login()
         {
             return View();
         }
 
-        [ValidateAntiForgeryToken]
+        /// <summary>
+        /// Autentica um usuario com as credenciais de login.
+        /// </summary>
+        /// <remarks>Precisa de um token válido e rejeita senhas e emails inválidos.</remarks>
+        /// <param name="model">As credenciais de login informadas pelo usuário.</param>
+        /// <returns>Redireciona para o Index de cada perfil; se não, a view de login.</returns>
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
+            if (User.Identity?.IsAuthenticated == true) return RedirectToAction("Index", "MeusChamados");
+
             if (ModelState.IsValid)
             {
                 var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Email == model.Email);
@@ -56,13 +70,30 @@ namespace OS_Engenharia.Controllers
 
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
-
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "MeusChamados");
             }
             else
             {
                 return View(model);
             }
         }
+
+        /// <summary>
+        /// Desloga o usuário e termina a sessão.
+        /// </summary>
+        /// <returns>Volta para a tela de login.</returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return RedirectToAction(nameof(Login));
+        }
+
+        /// <summary>
+        /// Retorna a view de acesso-negado.
+        /// </summary>
+        /// <returns>A view renderizada para a página de acesso negado</returns>
+        public IActionResult AccessDenied() => View();
     }
 }
