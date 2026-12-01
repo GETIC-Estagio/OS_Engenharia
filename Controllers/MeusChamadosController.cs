@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OS_Engenharia.Controllers.Extensions;
 using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
@@ -36,15 +37,12 @@ namespace OS_Engenharia.Controllers
         public async Task<IActionResult> Index(
             string? busca, int? status = null, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
         {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
-                return Challenge();
-
             itensPorPagina = Math.Clamp(itensPorPagina, 1, 100);
             pagina = Math.Max(pagina, 1);
             busca = busca?.Trim();
 
             var (linhas, total, paginaAtual) = await _chamadoService
-                .ListarChamadoUsuarioAsync(usuarioId, busca, status, pagina, itensPorPagina, ct);
+                .ListarChamadoUsuarioAsync(User.GetUsuarioId(), busca, status, pagina, itensPorPagina, ct);
 
             var model = new MeusChamadosDetalhesViewModel
             {
@@ -84,9 +82,6 @@ namespace OS_Engenharia.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(AbrirMeusChamadosViewModel model, CancellationToken ct = default)
         {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
-                return Challenge();
-
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -94,7 +89,7 @@ namespace OS_Engenharia.Controllers
 
             try
             {
-                var chamadoId = await _chamadoService.AbrirChamadoAsync(usuarioId, model, ct);
+                var chamadoId = await _chamadoService.AbrirChamadoAsync(User.GetUsuarioId(), model, ct);
                 return RedirectToAction(nameof(Details), new { id = chamadoId });
             }
             catch (RegraInvalidaException ex)
@@ -123,10 +118,7 @@ namespace OS_Engenharia.Controllers
                 return NotFound();
             }
 
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
-                return Challenge();
-
-            var model = await _chamadoService.DetalhesChamadoAsync((int)id, usuarioId, ct);
+            var model = await _chamadoService.DetalhesChamadoAsync((int)id, User.GetUsuarioId(), ct);
 
             if (model == null)
             {
@@ -152,9 +144,6 @@ namespace OS_Engenharia.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Avaliar(AvaliarMeusChamadosViewModel model, CancellationToken ct = default)
         {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
-                return Challenge();
-
             if (!ModelState.IsValid)
             {
                 TempData["Erro"] = "Avaliação Inválida";
@@ -163,7 +152,7 @@ namespace OS_Engenharia.Controllers
 
             try
             {
-                await _chamadoService.AvaliarChamadoAsync(usuarioId, model, ct);
+                await _chamadoService.AvaliarChamadoAsync(User.GetUsuarioId(), model, ct);
                 TempData["Sucesso"] = "Avaliação enviada";
             }
             catch (RegraInvalidaException ex)
@@ -187,9 +176,6 @@ namespace OS_Engenharia.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reabrir(MotivoMeusChamadoViewModel model, CancellationToken ct = default)
         {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
-                return Challenge();
-
             if (!ModelState.IsValid)
             {
                 TempData["Erro"] = "Ocorreu um erro ao processar a reabertura";
@@ -198,7 +184,7 @@ namespace OS_Engenharia.Controllers
 
             try
             {
-                await _chamadoService.ReabrirChamadoAsync(usuarioId, model, ct);
+                await _chamadoService.ReabrirChamadoAsync(User.GetUsuarioId(), model, ct);
                 TempData["Sucesso"] = "Chamado reaberto";
             }
             catch (RegraInvalidaException ex)
@@ -223,9 +209,6 @@ namespace OS_Engenharia.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Confirmar(int idChamado, CancellationToken ct = default)
         {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
-                return Challenge();
-
             if (!ModelState.IsValid)
             {
                 TempData["Erro"] = "Ocorreu um erro ao processar a confirmação";
@@ -234,7 +217,7 @@ namespace OS_Engenharia.Controllers
 
             try
             {
-                await _chamadoService.ConfirmarChamadoAsync(usuarioId, idChamado, ct);
+                await _chamadoService.ConfirmarChamadoAsync(User.GetUsuarioId(), idChamado, ct);
                 TempData["Sucesso"] = "Chamado concluído";
             }
             catch (RegraInvalidaException ex)
@@ -260,10 +243,6 @@ namespace OS_Engenharia.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancelar(MotivoMeusChamadoViewModel model, CancellationToken ct = default)
         {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
-                return Challenge();
-
-
             if (!ModelState.IsValid)
             {
                 TempData["Erro"] = "Ocorreu um erro ao processar o cancelamento";
@@ -272,8 +251,7 @@ namespace OS_Engenharia.Controllers
 
             try
             {
-
-                await _chamadoService.CancelarChamadoAsync(usuarioId, model, ct);
+                await _chamadoService.CancelarChamadoAsync(User.GetUsuarioId(), model, ct);
                 TempData["Sucesso"] = "Chamado cancelado";
             }
             catch (RegraInvalidaException ex)
