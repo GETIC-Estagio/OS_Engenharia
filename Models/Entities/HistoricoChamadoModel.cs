@@ -1,4 +1,5 @@
-﻿using OS_Engenharia.Models.BaseModels;
+﻿using OS_Engenharia.Enums;
+using OS_Engenharia.Models.BaseModels;
 
 namespace OS_Engenharia.Models.Entities
 {
@@ -9,20 +10,14 @@ namespace OS_Engenharia.Models.Entities
     {
         public string? Descricao { get; set; }
 
+        public EnumStatusChamado StatusChamado { get; set; }
+
         // ======================================
         // Chamado
         // ======================================
         public int ChamadoId { get; set; }
 
         public virtual ChamadoModel Chamado { get; set; } = null!;
-
-
-        // ======================================
-        // StatusOS
-        // ======================================
-        public int StatusOSId { get; set; }
-
-        public virtual StatusOSModel StatusOS { get; set; } = null!;
 
 
         // ======================================

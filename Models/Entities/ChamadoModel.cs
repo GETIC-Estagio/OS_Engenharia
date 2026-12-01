@@ -24,6 +24,8 @@ namespace OS_Engenharia.Models.Entities
 
         public bool Confirmado { get; set; }
 
+        public EnumStatusChamado StatusChamado { get; set; } = EnumStatusChamado.Aberto;
+
         // ======================================
         // Solicitante
         // ======================================
@@ -51,13 +53,6 @@ namespace OS_Engenharia.Models.Entities
         public int CategoriaId { get; set; }
 
         public virtual CategoriaModel Categoria { get; set; } = null!;
-
-        // ======================================
-        // StatusOS
-        // ======================================
-        public int StatusOSId { get; set; } = (int)EnumStatusChamado.Aberto;
-
-        public virtual StatusOSModel StatusOS { get; set; } = null!;
 
         // ======================================
         // Avaliacao
