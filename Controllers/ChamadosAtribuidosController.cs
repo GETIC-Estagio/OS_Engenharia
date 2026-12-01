@@ -1,13 +1,16 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OS_Engenharia.Controllers.Extensions;
 using OS_Engenharia.Enums;
-using OS_Engenharia.Models.ViewModel.MeusChamados;
-using OS_Engenharia.Services.MeusChamados;
+using OS_Engenharia.Exceptions;
+using OS_Engenharia.Models.ViewModel.ChamadosAtribuidos;
 using OS_Engenharia.Services.Tecnico;
-using System.Security.Claims;
 
 namespace OS_Engenharia.Controllers
 {
+    /// <summary>
+    /// Gerencia os chamados atribuídos aos usuários com perfil técnico.
+    /// </summary>
     [Authorize(Roles = nameof(EnumPerfil.Tecnico))]
     public class ChamadosAtribuidosController : Controller
     {
@@ -22,37 +25,73 @@ namespace OS_Engenharia.Controllers
         //==================================================
         // ATTRIBUTIONS 
         //==================================================
-        //[HttpGet]
-        //public async Task<IActionResult> Index(
-        //    string? busca, int status = 0, int categoria = 0, int prioridade = 0, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
-        //{
-        //    if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
-        //        return Challenge();
+        
+        /// <summary>
+        /// Exibe os chamados atribuídos ao usuário atual, aplicando filtros e paginação.
+        /// </summary>
+        /// <param name="busca">Texto usado para filtrar os chamados.</param>
+        /// <param name="status">Status usado para filtrar os chamados.</param>
+        /// <param name="categoria">Categoria usada para filtrar os chamados.</param>
+        /// <param name="prioridade">Prioridade usada para filtrar os chamados.</param>
+        /// <param name="pagina">Número da página a ser exibida.</param>
+        /// <param name="itensPorPagina">Quantidade máxima de chamados exibidos por página.</param>
+        /// <param name="ct">Token usado para cancelar a operação.</param>
+        /// <returns>Uma visualização contendo a lista paginada de chamados atribuídos.</returns>
+        [HttpGet]
+        public async Task<IActionResult> Index(
+            string? busca, int? status, int? categoria, int? prioridade, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
+        {
+            itensPorPagina = Math.Clamp(itensPorPagina, 1, 100);
+            pagina = Math.Max(pagina, 1);
+            busca = busca?.Trim();
 
-        //    itensPorPagina = Math.Clamp(itensPorPagina, 1, 100);
-        //    pagina = Math.Max(pagina, 1);
-        //    busca = busca?.Trim();
+            var (linhas, total, paginaAtual) = await _chamadoService
+                .ListarChamadoAtribuidosAsync(User.GetUsuarioId(), busca, status, 
+                categoria, prioridade, pagina, itensPorPagina, ct);
 
-        //    var (linhas, total, paginaAtual) = await _chamadoService
-        //        .ListarChamadoUsuarioAsync(usuarioId, busca, status, pagina, itensPorPagina, ct);
+            var model = new ListarChamadosAtribuidosViewModel
+            {
+                Linhas = linhas,
+                Busca = busca,
+                Status = status is not null
+                ? (EnumStatusChamado)status
+                : null,
+                PaginaAtual = paginaAtual,
+                ItensPorPagina = itensPorPagina,
+                TotalItens = total,
+                Prioridade = prioridade is not null
+                ? (EnumPrioridade)prioridade
+                : null,
+                Categoria = categoria
+            };
 
-        //    var model = new MeusChamadosDetalhesViewModel
-        //    {
-        //        Linhas = linhas,
-        //        Busca = busca,
-        //        Status = status,
-        //        PaginaAtual = paginaAtual,
-        //        ItensPorPagina = itensPorPagina,
-        //        TotalItens = total
-        //    };
-
-        //    return View(model);
-        //}
-
-
+            return View(model);
+        }
 
         //==================================================
         // UPDATE
         //==================================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Atualizar(MotivoChamadosAtribuidosViewModel model, CancellationToken ct = default)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["Erro"] = "Ocorreu um erro ao atualizar o andamento";
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                await _chamadoService.AtualizarAndamentoAsync(User.GetUsuarioId(), model, ct);
+                TempData["Sucesso"] = "Chamado atualizado";
+            }
+            catch (RegraInvalidaException ex)
+            {
+                TempData["Erro"] = ex.Message;
+            }
+            return RedirectToAction(nameof(Index));
+        }
+        //Details depois
     }
 }

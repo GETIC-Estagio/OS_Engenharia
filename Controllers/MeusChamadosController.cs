@@ -4,8 +4,8 @@ using OS_Engenharia.Controllers.Extensions;
 using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
+using OS_Engenharia.Models.ViewModel.Shared;
 using OS_Engenharia.Services.MeusChamados;
-using System.Security.Claims;
 
 namespace OS_Engenharia.Controllers
 {
@@ -44,7 +44,7 @@ namespace OS_Engenharia.Controllers
             var (linhas, total, paginaAtual) = await _chamadoService
                 .ListarChamadoUsuarioAsync(User.GetUsuarioId(), busca, status, pagina, itensPorPagina, ct);
 
-            var model = new MeusChamadosDetalhesViewModel
+            var model = new ListarMeusChamadosViewModel
             {
                 Linhas = linhas,
                 Busca = busca,
@@ -174,7 +174,7 @@ namespace OS_Engenharia.Controllers
         /// <returns>Redireciona para os detalhes do chamado ou solicita a autenticação do usuário.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reabrir(MotivoMeusChamadoViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> Reabrir(MotivoChamadosSharedViewModel model, CancellationToken ct = default)
         {
             if (!ModelState.IsValid)
             {
@@ -241,7 +241,7 @@ namespace OS_Engenharia.Controllers
         /// <returns>Uma resposta que redireciona para os detalhes do chamado.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cancelar(MotivoMeusChamadoViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> Cancelar(MotivoChamadosSharedViewModel model, CancellationToken ct = default)
         {
             if (!ModelState.IsValid)
             {
