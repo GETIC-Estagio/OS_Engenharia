@@ -71,6 +71,14 @@ namespace OS_Engenharia.Controllers
         //==================================================
         // UPDATE
         //==================================================
+        
+        /// <summary>
+        /// Atualiza o andamento de um chamado atribuído.
+        /// </summary>
+        /// <remarks>Exibe mensagens de sucesso ou erro por meio de TempData.</remarks>
+        /// <param name="model">Dados utilizados para atualizar o andamento do chamado.</param>
+        /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
+        /// <returns>Um redirecionamento para a ação de listagem dos chamados.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Atualizar(MotivoChamadosAtribuidosViewModel model, CancellationToken ct = default)
@@ -92,6 +100,5 @@ namespace OS_Engenharia.Controllers
             }
             return RedirectToAction(nameof(Index));
         }
-        //Details depois
     }
 }
