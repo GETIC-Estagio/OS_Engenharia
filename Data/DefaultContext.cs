@@ -22,5 +22,11 @@ namespace OS_Engenharia.Data
 
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(DefaultContext).Assembly);
         }
+
+        protected override void ConfigureConventions(ModelConfigurationBuilder b)
+        {
+            b.Properties<DateTime>().HaveColumnType("timestamp without time zone");
+            b.Properties<DateTime?>().HaveColumnType("timestamp without time zone");
+        }
     }
 }
