@@ -1,4 +1,5 @@
 ﻿using OS_Engenharia.Models.ViewModel.MeusChamados;
+using OS_Engenharia.Models.ViewModel.Shared;
 
 namespace OS_Engenharia.Services.MeusChamados
 {
@@ -18,7 +19,7 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="ct">Token usado para cancelar a operação.</param>
         /// <returns>Uma tupla contendo a lista de chamados da página solicitada, o total de chamados encontrados e o número da
         /// página atual.</returns>
-        Task<(List<MeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
+        Task<(List<ListarMeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
             int usuarioId, string? busca, int? status, int pagina, int itensPorPagina, CancellationToken ct);
    
         /// <summary>
@@ -55,7 +56,7 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="model">Dados necessários para reabrir o chamado.</param>
         /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        Task ReabrirChamadoAsync(int usuarioId, MotivoMeusChamadoViewModel model, CancellationToken ct);
+        Task ReabrirChamadoAsync(int usuarioId, MotivoChamadosSharedViewModel model, CancellationToken ct);
 
         /// <summary>
         /// Confirma a conclusão de um chamado pertencente ao solicitante e registra a confirmação no histórico.
@@ -73,6 +74,6 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="model">Dados de cancelamento do chamado.</param>
         /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        Task CancelarChamadoAsync(int usuarioId, MotivoMeusChamadoViewModel model, CancellationToken ct);
+        Task CancelarChamadoAsync(int usuarioId, MotivoChamadosSharedViewModel model, CancellationToken ct);
     }
 }

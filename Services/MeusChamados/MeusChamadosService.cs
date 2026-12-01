@@ -4,6 +4,7 @@ using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
 using OS_Engenharia.Models.Entities;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
+using OS_Engenharia.Models.ViewModel.Shared;
 
 namespace OS_Engenharia.Services.MeusChamados
 {
@@ -30,7 +31,7 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="ct">Token usado para cancelar a operação.</param>
         /// <returns>Uma tupla contendo a lista de chamados da página solicitada, o total de chamados encontrados e o número da
         /// página atual.</returns>
-        public async Task<(List<MeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
+        public async Task<(List<ListarMeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
             int usuarioId, string? busca, int? status, int pagina, int itensPorPagina, CancellationToken ct)
         {
             var consulta = _context.Chamados.Where(c => c.SolicitanteId == usuarioId);
@@ -53,7 +54,7 @@ namespace OS_Engenharia.Services.MeusChamados
                 .ThenByDescending(c => c.Id)
                 .Skip((pagina - 1) * itensPorPagina)
                 .Take(itensPorPagina)
-                .Select(c => new MeusChamadosLinhaViewModel
+                .Select(c => new ListarMeusChamadosLinhaViewModel
                 {
                     Id = c.Id,
                     Protocolo = c.Protocolo,
@@ -103,9 +104,7 @@ namespace OS_Engenharia.Services.MeusChamados
             await using var transacao = await _context.Database.BeginTransactionAsync(ct);
 
             if (!await _context.Categorias.AnyAsync(c => c.Id == model.CategoriaId, ct))
-            {
                 throw new RegraInvalidaException(nameof(model.CategoriaId),"Categoria Inválida");
-            }
 
             var protocolo = await ProximoNumeroProtocoloAsync(DateTime.Now.Year, ct);
             
@@ -204,19 +203,13 @@ namespace OS_Engenharia.Services.MeusChamados
                 .FirstOrDefaultAsync(ct);
 
             if (chamado is null)
-            {
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado não encontrado");
-            }
 
             if (chamado.DataConclusao is null)
-            {
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Só é possível avaliar chamados concluídos");
-            }
 
             if (chamado.JaAvaliado)
-            {
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Este chamado já foi avaliado");
-            }
 
             var avaliacao = new AvaliacaoModel
             {
@@ -237,27 +230,21 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="model">Dados necessários para reabrir o chamado.</param>
         /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        public async Task ReabrirChamadoAsync(int usuarioId, MotivoMeusChamadoViewModel model, CancellationToken ct)
+        public async Task ReabrirChamadoAsync(int usuarioId, MotivoChamadosSharedViewModel model, CancellationToken ct)
         {
             var chamado = await _context.Chamados
                 .Include(c => c.Avaliacao)
                 .FirstOrDefaultAsync(c => c.Id == model.ChamadoId && c.SolicitanteId == usuarioId, ct);
 
             if (chamado is null)
-            {
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado não encontrado");
-            }
 
             if (chamado.DataConclusao is null)
-            {
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Só é possível reabrir chamados concluídos");
-            }
 
             if (chamado.Confirmado)
-            {
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado já foi confirmado");
-            }
-
+            
             chamado.StatusOSId = (int)EnumStatusChamado.Aberto;
             chamado.DataConclusao = null;
             chamado.Prazo = null;
@@ -268,9 +255,7 @@ namespace OS_Engenharia.Services.MeusChamados
             chamado.GestorId = null;
 
             if (chamado.Avaliacao is not null)
-            {
                 _context.Remove(chamado.Avaliacao);
-            }
 
             _context.Add(new HistoricoChamadoModel
             {
@@ -297,19 +282,13 @@ namespace OS_Engenharia.Services.MeusChamados
                 .FirstOrDefaultAsync(c => c.Id == chamadoId && c.SolicitanteId == usuarioId, ct);
 
             if (chamado is null)
-            {
                 throw new RegraInvalidaException(nameof(chamadoId), "Chamado não encontrado");
-            }
 
             if (chamado.DataConclusao is null)
-            {
                 throw new RegraInvalidaException(nameof(chamadoId), "Só é possível confirmar chamados concluídos");
-            }
 
             if (!chamado.StatusOS.PermiteConfirmacao)
-            {
                 throw new RegraInvalidaException(nameof(chamadoId), "Esse chamado não pode ser confirmado");   
-            }
             
             chamado.Confirmado = true;
             chamado.DataAtualizacao = DateTime.Now;
@@ -332,21 +311,17 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="model">Dados de cancelamento do chamado.</param>
         /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
-        public async Task CancelarChamadoAsync(int usuarioId, MotivoMeusChamadoViewModel model, CancellationToken ct)
+        public async Task CancelarChamadoAsync(int usuarioId, MotivoChamadosSharedViewModel model, CancellationToken ct)
         {
             var chamado = await _context.Chamados
                 .Include(c => c.StatusOS)
                 .FirstOrDefaultAsync(c => c.Id == model.ChamadoId && c.SolicitanteId == usuarioId, ct);
 
             if (chamado is null)
-            {
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado não encontrado");
-            }
-
+            
             if (chamado.StatusOS.PermiteCancelar is false)
-            {
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Este chamado não pode mais ser cancelado");
-            }
 
             chamado.StatusOSId = (int)EnumStatusChamado.Cancelado;
             chamado.DataAtualizacao = DateTime.Now;
