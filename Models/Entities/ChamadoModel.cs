@@ -14,7 +14,7 @@ namespace OS_Engenharia.Models.Entities
 
         public DateTime? Prazo { get; set; }
 
-        public int Andar { get; set; }
+        public EnumAndar Andar { get; set; }
 
         public string Sala { get; set; } = null!;
 
@@ -36,14 +36,14 @@ namespace OS_Engenharia.Models.Entities
         // ======================================
         public int? TecnicoId { get; set; }
 
-        public virtual UsuarioModel? Tecnico { get; set; } = null!;
+        public virtual UsuarioModel? Tecnico { get; set; }
 
         // ======================================
         // Gestor
         // ======================================
         public int? GestorId { get; set; }
 
-        public virtual UsuarioModel? Gestor { get; set; } = null!;
+        public virtual UsuarioModel? Gestor { get; set; }
 
         // ======================================
         // Categoria
