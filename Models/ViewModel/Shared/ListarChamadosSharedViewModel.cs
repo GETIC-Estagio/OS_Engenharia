@@ -1,5 +1,4 @@
 ﻿using OS_Engenharia.Enums;
-using OS_Engenharia.Models.ViewModel.MeusChamados;
 using System.ComponentModel.DataAnnotations;
 
 namespace OS_Engenharia.Models.ViewModel.Shared
@@ -7,7 +6,7 @@ namespace OS_Engenharia.Models.ViewModel.Shared
     /// <summary>
     /// Representa a paginação da consulta de chamados.
     /// </summary>
-    public class ListarChamadosSharedViewModel
+    public abstract class ListarChamadosSharedViewModel
     {
         [StringLength(GlobalVariables.SEARCH)]
         public string? Busca { get; set; }

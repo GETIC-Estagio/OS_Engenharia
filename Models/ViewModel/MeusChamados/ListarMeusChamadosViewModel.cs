@@ -9,6 +9,6 @@ namespace OS_Engenharia.Models.ViewModel.MeusChamados
     /// </summary>
     public class ListarMeusChamadosViewModel : ListarChamadosSharedViewModel
     {
-        public List<ListarMeusChamadosLinhaViewModel> Linhas { get; set; } = new();
+        public List<ListarMeusChamadosLinhaViewModel> Linhas { get; set; } = new(); 
     }
 }
