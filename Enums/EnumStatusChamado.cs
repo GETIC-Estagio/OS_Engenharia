@@ -5,6 +5,7 @@
         Aberto = 1,
         Atribuido,
         EmAtendimento,
+        AguardandoTerceiros,
         Concluido,
         Cancelado
     }

@@ -8,7 +8,6 @@ namespace OS_Engenharia.Data
         public DefaultContext(DbContextOptions<DefaultContext> options) : base(options) { }
         public DbSet<SetorModel> Setores { get; set; } = null!;
         public DbSet<UsuarioModel> Usuarios { get; set; } = null!;
-        public DbSet<StatusOSModel> Status { get; set; } = null!;
         public DbSet<PrazoPadraoModel> Prazos { get; set; } = null!;
         public DbSet<HistoricoChamadoModel> Historicos { get; set; } = null!;
         public DbSet<CategoriaModel> Categorias { get; set; } = null!;

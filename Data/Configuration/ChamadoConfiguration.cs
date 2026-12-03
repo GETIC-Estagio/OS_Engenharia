@@ -31,8 +31,8 @@ namespace OS_Engenharia.Data.Configuration
                 .HasMaxLength(GlobalVariables.DESCRIPTION)
                 .IsRequired();
 
-            builder.Property(x => x.StatusOSId)
-                .HasColumnName("iIdStatusChamado")
+            builder.Property(x => x.StatusChamado)
+                .HasColumnName("iStatusChamado")
                 .IsRequired();
 
             builder.Property(x => x.Prazo)
@@ -94,11 +94,6 @@ namespace OS_Engenharia.Data.Configuration
             builder.HasOne(x => x.Categoria)
                 .WithMany(x => x.Chamados)
                 .HasForeignKey(x => x.CategoriaId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(x => x.StatusOS)
-                .WithMany(x => x.Chamados)
-                .HasForeignKey(x => x.StatusOSId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

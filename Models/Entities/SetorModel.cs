@@ -5,7 +5,7 @@ namespace OS_Engenharia.Models.Entities
     /// <summary>
     /// Representa um setor da organização.
     /// </summary>
-    public class SetorModel : CRUDModel
+    public class SetorModel : BaseStatusModel
     {
         public string Nome { get; set; } = null!;
 

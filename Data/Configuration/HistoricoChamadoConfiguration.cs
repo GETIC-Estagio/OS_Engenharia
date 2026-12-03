@@ -26,8 +26,8 @@ namespace OS_Engenharia.Data.Configuration
                 .HasColumnName("iIdChamado")
                 .IsRequired();
 
-            builder.Property(x => x.StatusOSId)
-                .HasColumnName("iIdStatusChamado")
+            builder.Property(x => x.StatusChamado)
+                .HasColumnName("iStatusChamado")
                 .IsRequired();
 
             builder.Property(x => x.ResponsavelId)
@@ -43,11 +43,6 @@ namespace OS_Engenharia.Data.Configuration
             builder.HasOne(x => x.Chamado)
                 .WithMany(x => x.Historico)
                 .HasForeignKey(x => x.ChamadoId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(x => x.StatusOS)
-                .WithMany(x => x.HistoricoChamados)
-                .HasForeignKey(x => x.StatusOSId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.Responsavel)

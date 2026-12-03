@@ -6,7 +6,7 @@ namespace OS_Engenharia.Models.Entities
     /// <summary>
     /// Representa um chamado de serviço e seus dados, responsáveis e relações associadas.
     /// </summary>
-    public class ChamadoModel : CRUDModel
+    public class ChamadoModel : BaseDateUpdateModel
     {
         public string Descricao { get; set; } = null!;
 

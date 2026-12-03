@@ -6,7 +6,7 @@ namespace OS_Engenharia.Models.Entities
     /// <summary>
     /// Representa um usuário do sistema.
     /// </summary>
-    public class UsuarioModel : CRUDModel
+    public class UsuarioModel : BaseStatusModel
     {
         public string Nome { get; set; } = null!;
 

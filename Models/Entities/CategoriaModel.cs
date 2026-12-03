@@ -5,7 +5,7 @@ namespace OS_Engenharia.Models.Entities
     /// <summary>
     /// Representa uma categoria de chamados.
     /// </summary>
-    public class CategoriaModel : CRUDModel
+    public class CategoriaModel : BaseStatusModel
     {
         public string Nome { get; set; } = null!;
         
