@@ -4,6 +4,7 @@ using OS_Engenharia.Enums;
 using OS_Engenharia.Exceptions;
 using OS_Engenharia.Models.Entities;
 using OS_Engenharia.Models.ViewModel.ChamadosAtribuidos;
+using OS_Engenharia.Models.ViewModel.MeusChamados;
 
 namespace OS_Engenharia.Services.Tecnico
 {
@@ -38,7 +39,7 @@ namespace OS_Engenharia.Services.Tecnico
                 consulta = consulta.Where(c => c.Protocolo.Contains(busca) || c.Sala.Contains(busca));
 
             if (status is not null)
-                consulta = consulta.Where(c => c.StatusOSId == status);
+                consulta = consulta.Where(c => (int)c.StatusChamado == status);
 
             if (categoria is not null)
                 consulta = consulta.Where(c => c.CategoriaId == categoria);
@@ -64,7 +65,7 @@ namespace OS_Engenharia.Services.Tecnico
                     Protocolo = c.Protocolo,
                     Categoria = c.Categoria.Nome,
                     Local = c.Andar + "º andar · " + c.Sala,
-                    Status = c.StatusOS.Nome,
+                    Status = c.StatusChamado.ToString(),
                     Prazo = c.Prazo,
                     Atualizar = c.DataConclusao != null
                 })
@@ -83,7 +84,7 @@ namespace OS_Engenharia.Services.Tecnico
         public async Task AtualizarAndamentoAsync(int tecnicoId, MotivoChamadosAtribuidosViewModel model, CancellationToken ct)
         {
             var chamado = await _context.Chamados
-                .Include(c => c.StatusOS)
+                .Include(c => c.Categoria)
                 .FirstOrDefaultAsync(c => c.Id == model.ChamadoId && c.TecnicoId == tecnicoId, ct);
 
             if (chamado is null)
@@ -92,28 +93,90 @@ namespace OS_Engenharia.Services.Tecnico
             if (chamado.DataConclusao is not null)
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado já foi concluído");
 
-            if (model.Concluir)
+            var atual = chamado.StatusChamado;
+            var novo = model.Status!.Value;
+
+            var permitido = novo switch
             {
-                if (!chamado.StatusOS.PermiteEncerramento)
-                    throw new RegraInvalidaException(nameof(model.ChamadoId), "O status desse chamado não permite concluí-lo");
+                EnumStatusChamado.EmAtendimento =>
+                    atual is EnumStatusChamado.Atribuido or EnumStatusChamado.AguardandoTerceiros,
+                
+                EnumStatusChamado.AguardandoTerceiros =>
+                    atual is EnumStatusChamado.EmAtendimento && chamado.Categoria.PermiteTerceiros,
 
-                chamado.StatusOSId = (int)EnumStatusChamado.Concluido;
-                chamado.DataConclusao = DateTime.Now;
-            }
-            else
-                chamado.StatusOSId = model.Status;
+                EnumStatusChamado.Concluido =>
+                    atual is EnumStatusChamado.EmAtendimento or EnumStatusChamado.AguardandoTerceiros,
 
+                _ => false
+            };
+
+            if (!permitido)
+                throw new RegraInvalidaException(nameof(model.Status), "Esse status não pode ser atribuído a esse chamado.");
+
+            chamado.StatusChamado = novo;
             chamado.DataAtualizacao = DateTime.Now;
+
+            if(novo == EnumStatusChamado.Concluido)
+                chamado.DataConclusao = DateTime.Now;
 
             _context.Add(new HistoricoChamadoModel
             {
-                ChamadoId = model.ChamadoId,
-                StatusOSId = chamado.StatusOSId,
+                ChamadoId = chamado.Id,
+                StatusChamado = novo,
                 ResponsavelId = tecnicoId,
-                Descricao = model.Motivo.Trim()
+                Descricao = string.IsNullOrWhiteSpace(model.Motivo)
+                ? null
+                : model.Motivo.Trim()
             });
 
             await _context.SaveChangesAsync(ct);
+        }
+
+        /// <summary>
+        /// Obtém os detalhes de um chamado atribuído ao técnico especificado.
+        /// </summary>
+        /// <param name="chamadoId">Identificador do chamado.</param>
+        /// <param name="tecnicoId">Identificador do técnico responsável pelo chamado.</param>
+        /// <param name="ct">Token que pode ser usado para cancelar a operação assíncrona.</param>
+        /// <returns>Detalhes do chamado, ou <see langword="null"/> quando nenhum chamado correspondente é encontrado.</returns>
+        public async Task<DetalhesMeusChamadoViewModel?> DetalhesChamadoAsync(int chamadoId, int tecnicoId, CancellationToken ct)
+        {
+            return await _context.Chamados
+                .AsNoTracking()
+                .Where(c => c.Id == chamadoId && c.TecnicoId == tecnicoId)
+                .Select(c => new DetalhesMeusChamadoViewModel
+                {
+                    Id = c.Id,
+                    Protocolo = c.Protocolo,
+                    Status = c.StatusChamado.ToString(),
+                    Prioridade = c.Prioridade,
+                    Prazo = c.Prazo,
+                    Solicitante = c.Solicitante.Nome,
+                    Tecnico = c.Tecnico!.Nome,
+                    Gestor = c.Gestor != null ? c.Gestor.Nome : null,
+                    AbertoEm = c.DataCriacao,
+                    ConcluidoEm = c.DataConclusao,
+                    Descricao = c.Descricao,
+                    Categoria = c.Categoria.Nome,
+                    Andar = (int)c.Andar,
+                    Sala = c.Sala,
+                    Historico = c.Historico
+                        .OrderByDescending(h => h.DataCriacao)
+                        .Select(h => new HistoricoMeusChamadosDetalhesViewModel
+                        {
+                            Status = h.StatusChamado.ToString(),
+                            Data = h.DataCriacao,
+                            Responsavel = h.Responsavel.Nome,
+                            Descricao = h.Descricao
+                        })
+                        .ToList(),
+                    Avaliacao = c.Avaliacao == null ? null : new AvaliacaoDetalhesMeusChamadosViewModel
+                    {
+                        Estrelas = c.Avaliacao.Estrelas,
+                        Comentario = c.Avaliacao.Comentario
+                    }
+                })
+                .FirstOrDefaultAsync(ct);
         }
     }
 }

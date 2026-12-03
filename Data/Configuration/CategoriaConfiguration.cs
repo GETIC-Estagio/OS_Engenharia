@@ -30,6 +30,10 @@ namespace OS_Engenharia.Data.Configuration
             builder.Property(x => x.CategoriaPaiId)
                 .HasColumnName("iIdPai");
 
+            builder.Property(x => x.PermiteTerceiros)
+                .HasColumnName("bPermiteTerceiros")
+                .IsRequired();
+
             builder.Property(x => x.Status).HasColumnName("iStatus").IsRequired();
             builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao");
             builder.Property(x => x.DataAtualizacao).HasColumnName("dtDataAtualizacao");

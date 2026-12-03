@@ -18,8 +18,8 @@ public static  class GlobalVariables
     //Valor maximo = 300
     public const int PASSWORD = 84;
 
-    //Valor maximo = 2000
-    public const int DESCRIPTION = 1500;
+    //Valor maximo = 500
+    public const int DESCRIPTION = 250;
 
     //Valor maximo = 100
     public const int ROOM = 50;

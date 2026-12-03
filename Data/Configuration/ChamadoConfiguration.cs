@@ -72,7 +72,6 @@ namespace OS_Engenharia.Data.Configuration
                 .HasColumnName("bConfirmado")
                 .IsRequired();
 
-            builder.Property(x => x.Status).HasColumnName("iStatus").IsRequired();
             builder.Property(x => x.DataCriacao).HasColumnName("dtDataCriacao");
             builder.Property(x => x.DataAtualizacao).HasColumnName("dtDataAtualizacao");
 

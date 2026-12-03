@@ -30,5 +30,14 @@ namespace OS_Engenharia.Services.Tecnico
         /// <param name="ct">Token para monitorar o cancelamento da operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
         Task AtualizarAndamentoAsync(int tecnicoId, MotivoChamadosAtribuidosViewModel model, CancellationToken ct);
+
+        /// <summary>
+        /// Obtém os detalhes de um chamado atribuído ao técnico especificado.
+        /// </summary>
+        /// <param name="chamadoId">Identificador do chamado.</param>
+        /// <param name="tecnicoId">Identificador do técnico responsável pelo chamado.</param>
+        /// <param name="ct">Token que pode ser usado para cancelar a operação assíncrona.</param>
+        /// <returns>Detalhes do chamado, ou <see langword="null"/> quando nenhum chamado correspondente é encontrado.</returns>
+        Task<DetalhesMeusChamadoViewModel?> DetalhesChamadoAsync(int chamadoId, int tecnicoId, CancellationToken ct);
     }
 }

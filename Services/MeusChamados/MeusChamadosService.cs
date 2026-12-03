@@ -39,7 +39,7 @@ namespace OS_Engenharia.Services.MeusChamados
             // status = null
             // mostra todos
             if (status is not null)
-                consulta = consulta.Where(c => c.StatusOSId == status);
+                consulta = consulta.Where(c => (int)c.StatusChamado == status);
 
             if (!string.IsNullOrWhiteSpace(busca))
                 consulta = consulta.Where(c => c.Protocolo.Contains(busca) || c.Sala.Contains(busca));
@@ -60,10 +60,10 @@ namespace OS_Engenharia.Services.MeusChamados
                     Protocolo = c.Protocolo,
                     Categoria = c.Categoria.Nome,
                     Local = c.Andar + "º andar · " + c.Sala,
-                    Status = c.StatusOS.Nome,
+                    Status = c.StatusChamado.ToString(),
                     Prazo = c.Prazo,
                     Atualizacao = c.DataAtualizacao,
-                    Confirmar = c.StatusOS.PermiteConfirmacao
+                    Confirmar = c.StatusChamado == EnumStatusChamado.Concluido
                 })
                 .ToListAsync(ct);
 
@@ -111,10 +111,10 @@ namespace OS_Engenharia.Services.MeusChamados
             var chamado = new ChamadoModel
             {
                 SolicitanteId = usuarioId,
-                CategoriaId = model.CategoriaId,
-                Andar = (int)model.Andar,
-                Sala = model.Sala,
-                Descricao = model.Descricao,
+                CategoriaId = (int)model.CategoriaId!,
+                Andar = (EnumAndar)model.Andar!,
+                Sala = model.Sala!,
+                Descricao = model.Descricao!,
                 Protocolo = protocolo
             };
 
@@ -124,7 +124,7 @@ namespace OS_Engenharia.Services.MeusChamados
             var historico = new HistoricoChamadoModel
             {
                 ChamadoId = chamado.Id,
-                StatusOSId = chamado.StatusOSId,
+                StatusChamado = chamado.StatusChamado,
                 ResponsavelId = chamado.SolicitanteId
             };
 
@@ -152,7 +152,7 @@ namespace OS_Engenharia.Services.MeusChamados
                 {
                     Id = c.Id,
                     Protocolo = c.Protocolo,
-                    Status = c.StatusOS.Nome,
+                    Status = c.StatusChamado.ToString(),
                     Prioridade = c.Prioridade,
                     Prazo = c.Prazo,
                     Solicitante = c.Solicitante.Nome,
@@ -162,13 +162,13 @@ namespace OS_Engenharia.Services.MeusChamados
                     ConcluidoEm = c.DataConclusao,
                     Descricao = c.Descricao,
                     Categoria = c.Categoria.Nome,
-                    Andar = c.Andar,
+                    Andar = (int)c.Andar,
                     Sala = c.Sala,
                     Historico = c.Historico
                         .OrderByDescending(h => h.DataCriacao)
                         .Select(h => new HistoricoMeusChamadosDetalhesViewModel
                         {
-                            Status = h.StatusOS.Nome,
+                            Status = h.StatusChamado.ToString(),
                             Data = h.DataCriacao,
                             Responsavel = h.Responsavel.Nome,
                             Descricao = h.Descricao
@@ -213,8 +213,8 @@ namespace OS_Engenharia.Services.MeusChamados
 
             var avaliacao = new AvaliacaoModel
             {
-                ChamadoId = model.ChamadoId,
-                Estrelas = model.Estrelas,
+                ChamadoId = (int)model.ChamadoId!,
+                Estrelas = (int)model.Estrelas!,
                 Comentario = model.Comentario != null
                 ? model.Comentario.Trim()
                 : null
@@ -245,7 +245,7 @@ namespace OS_Engenharia.Services.MeusChamados
             if (chamado.Confirmado)
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado já foi confirmado");
             
-            chamado.StatusOSId = (int)EnumStatusChamado.Aberto;
+            chamado.StatusChamado = EnumStatusChamado.Aberto;
             chamado.DataConclusao = null;
             chamado.Prazo = null;
             chamado.DataAtualizacao = DateTime.Now;
@@ -259,10 +259,10 @@ namespace OS_Engenharia.Services.MeusChamados
 
             _context.Add(new HistoricoChamadoModel
             {
-                ChamadoId = model.ChamadoId,
-                StatusOSId = chamado.StatusOSId,
+                ChamadoId = (int)model.ChamadoId!,
+                StatusChamado = chamado.StatusChamado,
                 ResponsavelId = usuarioId,
-                Descricao = model.Motivo.Trim()
+                Descricao = model.Motivo!.Trim()
             });
 
             await _context.SaveChangesAsync(ct);
@@ -278,7 +278,6 @@ namespace OS_Engenharia.Services.MeusChamados
         public async Task ConfirmarChamadoAsync(int usuarioId, int chamadoId, CancellationToken ct)
         {
             var chamado = await _context.Chamados
-                .Include(c => c.StatusOS)
                 .FirstOrDefaultAsync(c => c.Id == chamadoId && c.SolicitanteId == usuarioId, ct);
 
             if (chamado is null)
@@ -286,9 +285,6 @@ namespace OS_Engenharia.Services.MeusChamados
 
             if (chamado.DataConclusao is null)
                 throw new RegraInvalidaException(nameof(chamadoId), "Só é possível confirmar chamados concluídos");
-
-            if (!chamado.StatusOS.PermiteConfirmacao)
-                throw new RegraInvalidaException(nameof(chamadoId), "Esse chamado não pode ser confirmado");   
             
             chamado.Confirmado = true;
             chamado.DataAtualizacao = DateTime.Now;
@@ -296,7 +292,7 @@ namespace OS_Engenharia.Services.MeusChamados
             _context.Add(new HistoricoChamadoModel
             {
                 ChamadoId = chamado.Id,
-                StatusOSId = chamado.StatusOSId,
+                StatusChamado = chamado.StatusChamado,
                 ResponsavelId = usuarioId,
                 Descricao = "Chamado confirmado"
             });
@@ -314,24 +310,23 @@ namespace OS_Engenharia.Services.MeusChamados
         public async Task CancelarChamadoAsync(int usuarioId, MotivoChamadosSharedViewModel model, CancellationToken ct)
         {
             var chamado = await _context.Chamados
-                .Include(c => c.StatusOS)
                 .FirstOrDefaultAsync(c => c.Id == model.ChamadoId && c.SolicitanteId == usuarioId, ct);
 
             if (chamado is null)
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado não encontrado");
             
-            if (chamado.StatusOS.PermiteCancelar is false)
+            if (chamado.StatusChamado != EnumStatusChamado.Aberto && chamado.StatusChamado != EnumStatusChamado.EmAtendimento)
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Este chamado não pode mais ser cancelado");
 
-            chamado.StatusOSId = (int)EnumStatusChamado.Cancelado;
+            chamado.StatusChamado = EnumStatusChamado.Cancelado;
             chamado.DataAtualizacao = DateTime.Now;
 
             _context.Add(new HistoricoChamadoModel
             {
-                ChamadoId = model.ChamadoId,
-                StatusOSId = chamado.StatusOSId,
+                ChamadoId = (int)model.ChamadoId!,
+                StatusChamado = chamado.StatusChamado,
                 ResponsavelId = chamado.SolicitanteId,
-                Descricao = model.Motivo.Trim()
+                Descricao = model.Motivo!.Trim()
             });
 
             await _context.SaveChangesAsync(ct);

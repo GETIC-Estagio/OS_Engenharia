@@ -22,5 +22,7 @@ namespace OS_Engenharia.Models.Entities
         /// Lista de chamados relacionados a essa categoria
         /// </summary>
         public virtual ICollection<ChamadoModel>? Chamados { get; set; } = new List<ChamadoModel>();
+
+        public bool PermiteTerceiros { get; set; }
     }
 }

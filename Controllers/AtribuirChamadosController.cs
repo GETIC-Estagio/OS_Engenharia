@@ -1,6 +1,11 @@
-﻿namespace OS_Engenharia.Controllers
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using OS_Engenharia.Enums;
+
+namespace OS_Engenharia.Controllers
 {
-    public class AtribuirChamadosController
+    [Authorize(Roles = nameof(EnumPerfil.Gestor))]
+    public class AtribuirChamadosController : Controller
     {
     }
 }

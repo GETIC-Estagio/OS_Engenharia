@@ -100,5 +100,34 @@ namespace OS_Engenharia.Controllers
             }
             return RedirectToAction(nameof(Index));
         }
+
+        //==================================================
+        // DETAILS
+        //==================================================
+        /// <summary>
+        /// Exibe os detalhes de um chamado atribuido ao usuario.
+        /// </summary>
+        /// <param name="id">Identificador do chamado.</param>
+        /// <param name="ct">Token usado para observar o cancelamento da operação.</param>
+        /// <returns>A view com os detalhes do chamado, ou um resultado de erro quando o chamado não existe ou o usuário não está
+        /// autenticado.</returns>
+        [HttpGet]
+        public async Task<IActionResult> Details(int? id, CancellationToken ct = default)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var model = await _chamadoService.DetalhesChamadoAsync((int)id, User.GetUsuarioId(), ct);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            return View(model);
+        }
+
     }
 }
