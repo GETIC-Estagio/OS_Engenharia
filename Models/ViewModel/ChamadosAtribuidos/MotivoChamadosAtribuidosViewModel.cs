@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 namespace OS_Engenharia.Models.ViewModel.ChamadosAtribuidos
 {
     /// <summary>
-    /// Representa os dados utilizados para atribuir um motivo a chamados.
+    /// Representa os dados utilizados para atualizar o andamento de um chamado.
     /// </summary>
     public class MotivoChamadosAtribuidosViewModel: IValidatableObject
     {
@@ -22,6 +22,8 @@ namespace OS_Engenharia.Models.ViewModel.ChamadosAtribuidos
         [EnumDataType(typeof(EnumStatusChamado), ErrorMessage = "{0} inválido.")]
         public EnumStatusChamado? Status { get; set; }
 
+
+        //Para concluir um chamado é necessário um motivo.
         public IEnumerable<ValidationResult> Validate(ValidationContext context)
         {
             if (Status == EnumStatusChamado.Concluido && string.IsNullOrWhiteSpace(Motivo))

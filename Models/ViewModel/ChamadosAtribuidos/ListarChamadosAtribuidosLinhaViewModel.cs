@@ -1,4 +1,5 @@
-﻿using OS_Engenharia.Models.ViewModel.Shared;
+﻿using OS_Engenharia.Enums;
+using OS_Engenharia.Models.ViewModel.Shared;
 
 namespace OS_Engenharia.Models.ViewModel.ChamadosAtribuidos
 {
@@ -7,6 +8,9 @@ namespace OS_Engenharia.Models.ViewModel.ChamadosAtribuidos
     /// </summary>
     public class ListarChamadosAtribuidosLinhaViewModel : ListarChamadoLinhaSharedViewModel
     {
+        public EnumPrioridade Prioridade { get; set; }
+
+        // flag para atualizar andamento
         public bool Atualizar { get; set; } = true;
     }
 }
