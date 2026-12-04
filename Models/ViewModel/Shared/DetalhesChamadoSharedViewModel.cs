@@ -37,8 +37,8 @@ namespace OS_Engenharia.Models.ViewModel.Shared
             ConcluidoEm != null;
 
         public string Descricao { get; set; } = null!;
-        public List<HistoricoMeusChamadosDetalhesViewModel> Historico { get; set; } = new();
-        public AvaliacaoDetalhesMeusChamadosViewModel? Avaliacao { get; set; } = null!;
+        public List<HistoricoChamadosSharedViewModel> Historico { get; set; } = new();
+        public AvaliacaoChamadosSharedViewModel? Avaliacao { get; set; } = null!;
 
         public bool PodeAvaliar =>
             Concluido && Avaliacao is null;

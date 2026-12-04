@@ -23,23 +23,15 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <summary>
         /// Lista os chamados associados a um usuário com filtros de busca e status, aplicando paginação.
         /// </summary>
-        /// <param name="usuarioId">Identificador do usuário cujos chamados serão listados.</param>
-        /// <param name="busca">Texto usado para filtrar os chamados.</param>
-        /// <param name="status">Status usado para filtrar os chamados.</param>
-        /// <param name="pagina">Número da página a ser retornada.</param>
-        /// <param name="itensPorPagina">Quantidade máxima de chamados por página.</param>
-        /// <param name="ct">Token usado para cancelar a operação.</param>
         /// <returns>Uma tupla contendo a lista de chamados da página solicitada, o total de chamados encontrados e o número da
         /// página atual.</returns>
         public async Task<(List<ListarMeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarChamadoUsuarioAsync(
-            int usuarioId, string? busca, int? status, int pagina, int itensPorPagina, CancellationToken ct)
+            int usuarioId, string? busca, EnumStatusChamado? status, int pagina, int itensPorPagina, CancellationToken ct)
         {
             var consulta = _context.Chamados.Where(c => c.SolicitanteId == usuarioId);
 
-            // status = null
-            // mostra todos
             if (status is not null)
-                consulta = consulta.Where(c => (int)c.StatusChamado == status);
+                consulta = consulta.Where(c => c.StatusChamado == status);
 
             if (!string.IsNullOrWhiteSpace(busca))
                 consulta = consulta.Where(c => c.Protocolo.Contains(busca) || c.Sala.Contains(busca));
@@ -50,7 +42,7 @@ namespace OS_Engenharia.Services.MeusChamados
             pagina = Math.Min(pagina, totalPagina);
 
             var linhas = await consulta
-                .OrderByDescending(c => c.DataAtualizacao)
+                .OrderByDescending(c => c.DataAtualizacao ?? c.DataCriacao)
                 .ThenByDescending(c => c.Id)
                 .Skip((pagina - 1) * itensPorPagina)
                 .Take(itensPorPagina)
@@ -59,11 +51,12 @@ namespace OS_Engenharia.Services.MeusChamados
                     Id = c.Id,
                     Protocolo = c.Protocolo,
                     Categoria = c.Categoria.Nome,
-                    Local = c.Andar + "º andar · " + c.Sala,
-                    Status = c.StatusChamado.ToString(),
+                    Andar = c.Andar,
+                    Sala = c.Sala,
+                    Status = c.StatusChamado,
                     Prazo = c.Prazo,
                     Atualizacao = c.DataAtualizacao,
-                    Confirmar = c.StatusChamado == EnumStatusChamado.Concluido
+                    Confirmar = c.Confirmado
                 })
                 .ToListAsync(ct);
 
@@ -75,8 +68,6 @@ namespace OS_Engenharia.Services.MeusChamados
         /// </summary>
         /// <remarks>Incrementa atomicamente o contador existente ou inicia um novo contador para o
         /// ano.</remarks>
-        /// <param name="ano">Ano associado ao número do protocolo.</param>
-        /// <param name="ct">Token para monitorar o cancelamento da operação.</param>
         /// <returns>Um número de protocolo no formato "ano-número", com quatro dígitos no valor sequencial.</returns>
         private async Task<string> ProximoNumeroProtocoloAsync(int ano, CancellationToken ct)
         {
@@ -95,19 +86,21 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <summary>
         /// Abre um novo chamado.
         /// </summary>
-        /// <param name="usuarioId">Identificador do usuário que abriu o chamado.</param>
-        /// <param name="model">Dados utilizados para abrir o chamado.</param>
-        /// <param name="ct">Token para monitorar o cancelamento da operação.</param>
-        /// <returns>Uma tarefa que representa a operação assíncrona. O resultado contém o identificador do chamado aberto.</returns>
+        /// <returns>O Id do chamado criado.</returns>
         public async Task<int> AbrirChamadoAsync(int usuarioId, AbrirMeusChamadosViewModel model, CancellationToken ct)
         {
+            var categoriaValida = await _context.Categorias.AnyAsync(c =>
+            c.Id == model.CategoriaId
+            && c.Status == EnumStatus.Ativo,
+            ct);
+
+            if (!categoriaValida)
+                throw new RegraInvalidaException(nameof(model.CategoriaId), "Selecione uma subcategoria válida.");
+
             await using var transacao = await _context.Database.BeginTransactionAsync(ct);
 
-            if (!await _context.Categorias.AnyAsync(c => c.Id == model.CategoriaId, ct))
-                throw new RegraInvalidaException(nameof(model.CategoriaId),"Categoria Inválida");
-
             var protocolo = await ProximoNumeroProtocoloAsync(DateTime.Now.Year, ct);
-            
+
             var chamado = new ChamadoModel
             {
                 SolicitanteId = usuarioId,
@@ -137,11 +130,8 @@ namespace OS_Engenharia.Services.MeusChamados
         }
 
         /// <summary>
-        /// Obtém os detalhes de um chamado para o usuário especificado.
+        /// Mostra os detalhes do chamado para o usuário.
         /// </summary>
-        /// <param name="chamadoId">Identificador do chamado.</param>
-        /// <param name="usuarioId">Identificador do usuário autorizado a consultar o chamado.</param>
-        /// <param name="ct">Token utilizado para cancelar a operação.</param>
         /// <returns>Os detalhes do chamado ou null quando o chamado não existir ou não estiver acessível ao usuário.</returns>
         public async Task<DetalhesChamadoSharedViewModel?> DetalhesChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct)
         {
@@ -166,7 +156,7 @@ namespace OS_Engenharia.Services.MeusChamados
                     Sala = c.Sala,
                     Historico = c.Historico
                         .OrderByDescending(h => h.DataCriacao)
-                        .Select(h => new HistoricoMeusChamadosDetalhesViewModel
+                        .Select(h => new HistoricoChamadosSharedViewModel
                         {
                             Status = h.StatusChamado.ToString(),
                             Data = h.DataCriacao,
@@ -174,7 +164,7 @@ namespace OS_Engenharia.Services.MeusChamados
                             Descricao = h.Descricao
                         })
                         .ToList(),
-                    Avaliacao = c.Avaliacao == null ? null : new AvaliacaoDetalhesMeusChamadosViewModel
+                    Avaliacao = c.Avaliacao == null ? null : new AvaliacaoChamadosSharedViewModel
                     {
                         Estrelas = c.Avaliacao.Estrelas,
                         Comentario = c.Avaliacao.Comentario
@@ -186,9 +176,6 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <summary>
         /// Avalia um chamado concluído do solicitante.
         /// </summary>
-        /// <param name="usuarioId">Identificador do usuário solicitante.</param>
-        /// <param name="model">Dados da avaliação do chamado.</param>
-        /// <param name="ct">Token para observar o cancelamento da operação.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
         public async Task AvaliarChamadoAsync(int usuarioId, AvaliarMeusChamadosViewModel model, CancellationToken ct)
         {
@@ -226,9 +213,6 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <summary>
         /// Reabre um chamado concluído e registra o motivo da reabertura.
         /// </summary>
-        /// <param name="usuarioId">Identificador do solicitante responsável pela solicitação.</param>
-        /// <param name="model">Dados necessários para reabrir o chamado.</param>
-        /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
         public async Task ReabrirChamadoAsync(int usuarioId, MotivoChamadosSharedViewModel model, CancellationToken ct)
         {
@@ -244,7 +228,7 @@ namespace OS_Engenharia.Services.MeusChamados
 
             if (chamado.Confirmado)
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado já foi confirmado");
-            
+
             chamado.StatusChamado = EnumStatusChamado.Aberto;
             chamado.DataConclusao = null;
             chamado.Prazo = null;
@@ -271,9 +255,6 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <summary>
         /// Confirma a conclusão de um chamado pertencente ao solicitante e registra a confirmação no histórico.
         /// </summary>
-        /// <param name="usuarioId">Identificador do solicitante responsável pela confirmação.</param>
-        /// <param name="chamadoId">Identificador do chamado a confirmar.</param>
-        /// <param name="ct">Token que cancela a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
         public async Task ConfirmarChamadoAsync(int usuarioId, int chamadoId, CancellationToken ct)
         {
@@ -285,7 +266,7 @@ namespace OS_Engenharia.Services.MeusChamados
 
             if (chamado.DataConclusao is null)
                 throw new RegraInvalidaException(nameof(chamadoId), "Só é possível confirmar chamados concluídos");
-            
+
             chamado.Confirmado = true;
             chamado.DataAtualizacao = DateTime.Now;
 
@@ -303,9 +284,6 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <summary>
         /// Cancela um chamado solicitado pelo usuário.
         /// </summary>
-        /// <param name="usuarioId">Identificador do usuário solicitante.</param>
-        /// <param name="model">Dados de cancelamento do chamado.</param>
-        /// <param name="ct">Token usado para cancelar a operação assíncrona.</param>
         /// <returns>Uma tarefa que representa a operação assíncrona.</returns>
         public async Task CancelarChamadoAsync(int usuarioId, MotivoChamadosSharedViewModel model, CancellationToken ct)
         {
@@ -314,8 +292,8 @@ namespace OS_Engenharia.Services.MeusChamados
 
             if (chamado is null)
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Chamado não encontrado");
-            
-            if (chamado.StatusChamado != EnumStatusChamado.Aberto && chamado.StatusChamado != EnumStatusChamado.EmAtendimento)
+
+            if (chamado.StatusChamado != EnumStatusChamado.Aberto && chamado.StatusChamado != EnumStatusChamado.Atribuido)
                 throw new RegraInvalidaException(nameof(model.ChamadoId), "Este chamado não pode mais ser cancelado");
 
             chamado.StatusChamado = EnumStatusChamado.Cancelado;

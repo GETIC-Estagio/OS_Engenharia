@@ -9,6 +9,11 @@ using OS_Engenharia.Services.MeusChamados;
 
 namespace OS_Engenharia.Controllers
 {
+    
+    /// <summary>
+    /// Controlador referente as ações de todos os usuários
+    /// Poder ver os seus chamados criados
+    /// </summary>
     [Authorize(Roles = nameof(EnumPerfil.Solicitante) + "," + nameof(EnumPerfil.Tecnico)
          + "," + nameof(EnumPerfil.Gestor))]
     public class MeusChamadosController : Controller
@@ -21,21 +26,17 @@ namespace OS_Engenharia.Controllers
         }
 
         //==================================================
-        // INDEX
+        // LISTAGEM
         //==================================================
 
         /// <summary>
-        /// Exibe os chamados associados ao usuário autenticado.
+        /// Exibe os chamados associados ao usuário que os criou.
         /// </summary>
-        /// <param name="busca">Texto usado para filtrar os chamados.</param>
-        /// <param name="status">Status usado para filtrar os chamados.</param>
-        /// <param name="pagina">Número da página solicitada.</param>
-        /// <param name="itensPorPagina">Quantidade de chamados exibidos por página.</param>
-        /// <param name="ct">Token usado para cancelar a operação.</param>
-        /// <returns>Uma resposta que exibe os chamados do usuário ou solicita autenticação.</returns>
+        /// <returns>Uma resposta que exibe os chamados do usuário ou retorna um
+        /// desafio quando o usuário não pode ser identificado..</returns>
         [HttpGet]
-        public async Task<IActionResult> Index(
-            string? busca, int? status = null, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
+        public async Task<IActionResult> ListarChamados(
+            string? busca, EnumStatusChamado? status, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
         {
             itensPorPagina = Math.Clamp(itensPorPagina, 1, 100);
             pagina = Math.Max(pagina, 1);
@@ -48,9 +49,7 @@ namespace OS_Engenharia.Controllers
             {
                 Linhas = linhas,
                 Busca = busca,
-                Status = status is not null
-                ? (EnumStatusChamado)status
-                : null,
+                Status = status,
                 PaginaAtual = paginaAtual,
                 ItensPorPagina = itensPorPagina,
                 TotalItens = total
@@ -60,7 +59,7 @@ namespace OS_Engenharia.Controllers
         }
 
         //==================================================
-        // CREATE
+        // CRIACAO
         //==================================================
 
         /// <summary>
@@ -68,19 +67,17 @@ namespace OS_Engenharia.Controllers
         /// </summary>
         /// <returns>A view que contém um novo modelo de chamado.</returns>
         [HttpGet]
-        public IActionResult Create() => View(new AbrirMeusChamadosViewModel());
+        public IActionResult CriarChamado() => View(new AbrirMeusChamadosViewModel());
 
 
         /// <summary>
-        /// Abre um chamado para o usuário autenticado.
+        /// Abre um chamado para o solicitante.
         /// </summary>
-        /// <param name="model">Os dados utilizados para abrir o chamado.</param>
-        /// <param name="ct">Token usado para observar o cancelamento da operação.</param>
-        /// <returns>Redireciona para os detalhes do chamado criado, exibe o modelo quando os dados são inválidos ou retorna um
+        /// <returns>Redireciona para os detalhes do chamado criado, retorna para criação de chamados quando os dados são inválidos ou retorna um
         /// desafio quando o usuário não pode ser identificado.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AbrirMeusChamadosViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> CriarChamado(AbrirMeusChamadosViewModel model, CancellationToken ct = default)
         {
             if (!ModelState.IsValid)
             {
@@ -90,7 +87,7 @@ namespace OS_Engenharia.Controllers
             try
             {
                 var chamadoId = await _chamadoService.AbrirChamadoAsync(User.GetUsuarioId(), model, ct);
-                return RedirectToAction(nameof(Details), new { id = chamadoId });
+                return RedirectToAction(nameof(DetalhesChamado), new { id = chamadoId });
             }
             catch (RegraInvalidaException ex)
             {
@@ -100,54 +97,46 @@ namespace OS_Engenharia.Controllers
         }
 
         //==================================================
-        // DETAILS
+        // DETALHES
         //==================================================
         
         /// <summary>
-        /// Exibe os detalhes de um chamado pertencente ao usuário autenticado.
+        /// Exibe os detalhes de um chamado pertencente ao usuário.
         /// </summary>
-        /// <param name="id">Identificador do chamado.</param>
-        /// <param name="ct">Token usado para observar o cancelamento da operação.</param>
         /// <returns>A view com os detalhes do chamado, ou um resultado de erro quando o chamado não existe ou o usuário não está
         /// autenticado.</returns>
         [HttpGet]
-        public async Task<IActionResult> Details(int? id, CancellationToken ct = default)
+        public async Task<IActionResult> DetalhesChamado(int? id, CancellationToken ct = default) //id do chamado
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var model = await _chamadoService.DetalhesChamadoAsync((int)id, User.GetUsuarioId(), ct);
 
             if (model == null)
-            {
                 return NotFound();
-            }
 
             return View(model);
         }
 
         //==================================================
-        // RATING
+        // AVALIACAO
         //==================================================
         
         /// <summary>
-        /// Avalia um chamado informado pelo usuário.
+        /// Avalia um chamado.
         /// </summary>
         /// <remarks>Uma avaliação inválida ou uma violação de regra retorna uma mensagem de erro na
         /// página de detalhes.</remarks>
-        /// <param name="model">Dados da avaliação do chamado.</param>
-        /// <param name="ct">Token para cancelar a operação.</param>
         /// <returns>Uma resposta de redirecionamento para os detalhes do chamado.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Avaliar(AvaliarMeusChamadosViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> AvaliarChamados(AvaliarMeusChamadosViewModel model, CancellationToken ct = default)
         {
             if (!ModelState.IsValid)
             {
                 TempData["Erro"] = "Avaliação Inválida";
-                return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+                return RedirectToAction(nameof(DetalhesChamado), new { id = model.ChamadoId });
             }
 
             try
@@ -159,27 +148,25 @@ namespace OS_Engenharia.Controllers
             {
                 TempData["Erro"] = ex.Message;
             }
-            return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+            return RedirectToAction(nameof(DetalhesChamado), new { id = model.ChamadoId });
         }
 
         //==================================================
-        // REOPEN
+        // REABRIR
         //==================================================
         
         /// <summary>
         /// Reabre um chamado para o usuário autenticado.
         /// </summary>
-        /// <param name="model">Os dados necessários para reabrir o chamado.</param>
-        /// <param name="ct">Token usado para observar o cancelamento da operação.</param>
         /// <returns>Redireciona para os detalhes do chamado ou solicita a autenticação do usuário.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reabrir(MotivoChamadosSharedViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> ReabrirChamados(MotivoChamadosSharedViewModel model, CancellationToken ct = default)
         {
             if (!ModelState.IsValid)
             {
                 TempData["Erro"] = "Ocorreu um erro ao processar a reabertura";
-                return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+                return RedirectToAction(nameof(DetalhesChamado), new { id = model.ChamadoId });
             }
 
             try
@@ -191,28 +178,26 @@ namespace OS_Engenharia.Controllers
             {
                 TempData["Erro"] = ex.Message;
             }
-            return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+            return RedirectToAction(nameof(DetalhesChamado), new { id = model.ChamadoId });
         }
 
         //==================================================
-        // CONFIRM
+        // CONFIRMAR
         //==================================================
 
         /// <summary>
         /// Confirma a conclusão de um chamado.
         /// </summary>
         /// <remarks>Adiciona uma mensagem de sucesso ou erro aos dados temporários.</remarks>
-        /// <param name="idChamado">Identificador do chamado a confirmar.</param>
-        /// <param name="ct">Token utilizado para cancelar a operação assíncrona.</param>
         /// <returns>Um resultado que redireciona para os detalhes do chamado ou solicita autenticação.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Confirmar(int idChamado, CancellationToken ct = default)
+        public async Task<IActionResult> ConfirmarChamados(int idChamado, CancellationToken ct = default)
         {
             if (!ModelState.IsValid)
             {
                 TempData["Erro"] = "Ocorreu um erro ao processar a confirmação";
-                return RedirectToAction(nameof(Details), new { id = idChamado });
+                return RedirectToAction(nameof(DetalhesChamado), new { id = idChamado });
             }
 
             try
@@ -224,11 +209,11 @@ namespace OS_Engenharia.Controllers
             {
                 TempData["Erro"] = ex.Message;
             }
-            return RedirectToAction(nameof(Details), new { id = idChamado });
+            return RedirectToAction(nameof(DetalhesChamado), new { id = idChamado });
         }
 
         //==================================================
-        // CANCEL
+        // CANCELAR
         //==================================================
         
         /// <summary>
@@ -236,17 +221,15 @@ namespace OS_Engenharia.Controllers
         /// </summary>
         /// <remarks>Exige um usuário autenticado e retorna uma mensagem de sucesso ou erro por meio de
         /// TempData.</remarks>
-        /// <param name="model">Dados utilizados para cancelar o chamado.</param>
-        /// <param name="ct">Token usado para observar o cancelamento da operação.</param>
         /// <returns>Uma resposta que redireciona para os detalhes do chamado.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cancelar(MotivoChamadosSharedViewModel model, CancellationToken ct = default)
+        public async Task<IActionResult> CancelarChamados(MotivoChamadosSharedViewModel model, CancellationToken ct = default)
         {
             if (!ModelState.IsValid)
             {
                 TempData["Erro"] = "Ocorreu um erro ao processar o cancelamento";
-                return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+                return RedirectToAction(nameof(DetalhesChamado), new { id = model.ChamadoId });
             }
 
             try
@@ -258,7 +241,7 @@ namespace OS_Engenharia.Controllers
             {
                 TempData["Erro"] = ex.Message;
             }
-            return RedirectToAction(nameof(Details), new { id = model.ChamadoId });
+            return RedirectToAction(nameof(DetalhesChamado), new { id = model.ChamadoId });
         }
     }
 }
