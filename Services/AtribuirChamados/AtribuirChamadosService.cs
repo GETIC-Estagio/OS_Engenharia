@@ -1,10 +1,17 @@
-﻿using OS_Engenharia.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using OS_Engenharia.Data;
 using OS_Engenharia.Enums;
 using OS_Engenharia.Models.Entities;
+using OS_Engenharia.Models.ViewModel.AtribuirChamados;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
+using OS_Engenharia.Models.ViewModel.Shared;
 
 namespace OS_Engenharia.Services.Gestor
 {
+    /// <summary>
+    /// Fornece operações para listar e atribuir chamados.
+    /// </summary>
+    /// <remarks>Atribui chamados a técnicos e gestores e mantém o histórico de atualizações.</remarks>
     public class AtribuirChamadosService : IAtribuirChamadosService
     {
         private readonly DefaultContext _context;
@@ -14,7 +21,22 @@ namespace OS_Engenharia.Services.Gestor
             _context = context;
         }
 
-        public async Task<(List<ListarMeusChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarTodosChamadosAsync(
+        /// <summary>
+        /// Lista todos os chamados.
+        /// </summary>
+        /// <param name="busca">Texto usado para filtrar chamados pelo protocolo ou pela sala.</param>
+        /// <param name="status">Status usado para filtrar os chamados, ou null para incluir todos os status.</param>
+        /// <param name="categoria">Categoria usada para filtrar os chamados, ou null para incluir todas as categorias.</param>
+        /// <param name="prioridade">Prioridade usada para filtrar os chamados, ou null para incluir todas as prioridades.</param>
+        /// <param name="tecnico">Técnico usado para filtrar os chamados, ou null para incluir chamados atribuídos a todos os técnicos.</param>
+        /// <param name="dataInicio">Data inicial usada para filtrar os chamados pela data de criação, ou null para não aplicar limite inicial.</param>
+        /// <param name="dataFim">Data final usada para filtrar os chamados pela data de criação, ou null para não aplicar limite final.</param>
+        /// <param name="pagina">Número da página a ser retornada.</param>
+        /// <param name="itensPorPagina">Quantidade máxima de chamados por página.</param>
+        /// <param name="ct">Token usado para monitorar a solicitação de cancelamento.</param>
+        /// <returns>Uma tupla contendo os chamados da página solicitada, o total de chamados correspondentes aos filtros e o
+        /// número da página atual.</returns>
+        public async Task<(List<ListarAtribuirChamadosLinhaViewModel> Linhas, int Total, int PaginaAtual)> ListarTodosChamadosAsync(
             string? busca, int? status, int? categoria, int? prioridade, int? tecnico,
             DateTime? dataInicio, DateTime? dataFim,
             int pagina, int itensPorPagina, CancellationToken ct)
@@ -60,7 +82,7 @@ namespace OS_Engenharia.Services.Gestor
                 .ThenByDescending(c => c.Id)
                 .Skip((pagina - 1) * itensPorPagina)
                 .Take(itensPorPagina)
-                .Select(c => new ListarMeusChamadosLinhaViewModel
+                .Select(c => new ListarAtribuirChamadosLinhaViewModel
                 {
                     Id = c.Id,
                     Protocolo = c.Protocolo,
@@ -68,8 +90,12 @@ namespace OS_Engenharia.Services.Gestor
                     Local = c.Andar + "º andar · " + c.Sala,
                     Status = c.StatusChamado.ToString(),
                     Prazo = c.Prazo,
-                    Atualizacao = c.DataAtualizacao,
-                    Confirmar = c.StatusChamado == EnumStatusChamado.Concluido
+                    Solicitante = c.Solicitante.Nome,
+                    Tecnico = c.Tecnico != null
+                    ? c.Tecnico.Nome
+                    : null,
+                    Atribuir = c.Tecnico == null,
+                    Concluido = c.DataConclusao != null
                 })
                 .ToListAsync(ct);
 
@@ -77,11 +103,51 @@ namespace OS_Engenharia.Services.Gestor
         }
 
 
-
-
-
-
-
+        /// <summary>
+        /// Obtém os detalhes de um chamado.
+        /// </summary>
+        /// <param name="chamadoId">Identificador do chamado.</param>
+        /// <param name="ct">Token utilizado para cancelar a operação.</param>
+        /// <returns>Os detalhes do chamado ou null quando o chamado não existir ou não estiver acessível ao usuário.</returns>
+        public async Task<DetalhesChamadoSharedViewModel?> DetalhesChamadoAsync(int chamadoId, CancellationToken ct)
+        {
+            return await _context.Chamados
+                .AsNoTracking()
+                .Where(c => c.Id == chamadoId)
+                .Select(c => new DetalhesChamadoSharedViewModel
+                {
+                    Id = c.Id,
+                    Protocolo = c.Protocolo,
+                    Status = c.StatusChamado.ToString(),
+                    Prioridade = c.Prioridade,
+                    Prazo = c.Prazo,
+                    Solicitante = c.Solicitante.Nome,
+                    Tecnico = c.Tecnico != null ? c.Tecnico.Nome : null,
+                    Gestor = c.Gestor != null ? c.Gestor.Nome : null,
+                    AbertoEm = c.DataCriacao,
+                    ConcluidoEm = c.DataConclusao,
+                    Descricao = c.Descricao,
+                    Categoria = c.Categoria.Nome,
+                    Andar = (int)c.Andar,
+                    Sala = c.Sala,
+                    Historico = c.Historico
+                        .OrderByDescending(h => h.DataCriacao)
+                        .Select(h => new HistoricoMeusChamadosDetalhesViewModel
+                        {
+                            Status = h.StatusChamado.ToString(),
+                            Data = h.DataCriacao,
+                            Responsavel = h.Responsavel.Nome,
+                            Descricao = h.Descricao
+                        })
+                        .ToList(),
+                    Avaliacao = c.Avaliacao == null ? null : new AvaliacaoDetalhesMeusChamadosViewModel
+                    {
+                        Estrelas = c.Avaliacao.Estrelas,
+                        Comentario = c.Avaliacao.Comentario
+                    }
+                })
+                .FirstOrDefaultAsync(ct);
+        }
 
 
 

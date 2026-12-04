@@ -5,6 +5,7 @@ using OS_Engenharia.Exceptions;
 using OS_Engenharia.Models.Entities;
 using OS_Engenharia.Models.ViewModel.ChamadosAtribuidos;
 using OS_Engenharia.Models.ViewModel.MeusChamados;
+using OS_Engenharia.Models.ViewModel.Shared;
 
 namespace OS_Engenharia.Services.Tecnico
 {
@@ -139,12 +140,12 @@ namespace OS_Engenharia.Services.Tecnico
         /// <param name="tecnicoId">Identificador do técnico responsável pelo chamado.</param>
         /// <param name="ct">Token que pode ser usado para cancelar a operação assíncrona.</param>
         /// <returns>Detalhes do chamado, ou <see langword="null"/> quando nenhum chamado correspondente é encontrado.</returns>
-        public async Task<DetalhesMeusChamadoViewModel?> DetalhesChamadoAsync(int chamadoId, int tecnicoId, CancellationToken ct)
+        public async Task<DetalhesChamadoSharedViewModel?> DetalhesChamadoAsync(int chamadoId, int tecnicoId, CancellationToken ct)
         {
             return await _context.Chamados
                 .AsNoTracking()
                 .Where(c => c.Id == chamadoId && c.TecnicoId == tecnicoId)
-                .Select(c => new DetalhesMeusChamadoViewModel
+                .Select(c => new DetalhesChamadoSharedViewModel
                 {
                     Id = c.Id,
                     Protocolo = c.Protocolo,

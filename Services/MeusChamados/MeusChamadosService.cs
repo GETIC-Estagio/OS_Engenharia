@@ -143,12 +143,12 @@ namespace OS_Engenharia.Services.MeusChamados
         /// <param name="usuarioId">Identificador do usuário autorizado a consultar o chamado.</param>
         /// <param name="ct">Token utilizado para cancelar a operação.</param>
         /// <returns>Os detalhes do chamado ou null quando o chamado não existir ou não estiver acessível ao usuário.</returns>
-        public async Task<DetalhesMeusChamadoViewModel?> DetalhesChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct)
+        public async Task<DetalhesChamadoSharedViewModel?> DetalhesChamadoAsync(int chamadoId, int usuarioId, CancellationToken ct)
         {
             return await _context.Chamados
                 .AsNoTracking()
                 .Where(c => c.Id == chamadoId && c.SolicitanteId == usuarioId)
-                .Select(c => new DetalhesMeusChamadoViewModel
+                .Select(c => new DetalhesChamadoSharedViewModel
                 {
                     Id = c.Id,
                     Protocolo = c.Protocolo,
