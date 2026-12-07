@@ -1,5 +1,4 @@
 ﻿using OS_Engenharia.Enums;
-using OS_Engenharia.Models.ViewModel.Shared;
 using System.ComponentModel.DataAnnotations;
 
 namespace OS_Engenharia.Models.ViewModel.ChamadosAtribuidos

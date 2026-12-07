@@ -28,7 +28,7 @@ public static  class GlobalVariables
     public const int PROTOCOL = 11;
 
     //Valor maximo = 300
-    public const int COMMENTARY = 250;
+    public const int COMMENTARY = 150;
 
     //Valor maximo = 250
     //Usado somente no log, para saber de onde veio o erro

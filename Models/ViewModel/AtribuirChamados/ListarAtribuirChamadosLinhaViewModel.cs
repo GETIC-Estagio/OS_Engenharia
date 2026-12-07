@@ -1,4 +1,5 @@
-﻿using OS_Engenharia.Models.ViewModel.Shared;
+﻿using OS_Engenharia.Enums;
+using OS_Engenharia.Models.ViewModel.Shared;
 
 namespace OS_Engenharia.Models.ViewModel.AtribuirChamados
 {
@@ -10,6 +11,7 @@ namespace OS_Engenharia.Models.ViewModel.AtribuirChamados
         public string Solicitante { get; set; } = null!;
         public string? Tecnico { get; set; }
         public bool Atribuir { get; set; }
-        public bool Concluido { get; set; } = true;
+        public bool Concluido { get; set; }
+        public EnumPrioridade? Prioridade { get; set; }
     }
 }
