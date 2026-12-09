@@ -9,7 +9,7 @@ namespace OS_Engenharia.Models.ViewModel.AtribuirChamados
     public class AtribuirChamadosPaginasViewModel : AtribuirChamadoViewModel
     {
         public string? TecnicoAtual { get; set; }
-        public string Protocolo { get; set; } = null!;
+        public string? Protocolo { get; set; }
         public bool Retribuicao { get; set; }
         public List<SelectListItem> Tecnicos { get; set; } = new();
         public List<SelectListItem> PrazosPadrao { get; set; } = new();

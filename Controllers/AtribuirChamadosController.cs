@@ -64,6 +64,11 @@ namespace OS_Engenharia.Controllers
         // ATRIBUIR E REATRIBUIR
         //==================================================
 
+        /// <summary>
+        /// Carrega a tela de atribuição ou reatribuição de um chamado.
+        /// </summary>
+        /// <returns>A view de atribuição com os dados do chamado; NotFound quando o identificador é inválido ou o chamado não
+        /// pode ser carregado.</returns>
         [HttpGet]
         public async Task<IActionResult> AtribuirChamado(int? id, CancellationToken ct = default) //id do chamado
         {
@@ -100,7 +105,7 @@ namespace OS_Engenharia.Controllers
                 }
             }
 
-            if (!await _chamadoService.CarregarTelaAtribuicaoAsync(model, User.GetUsuarioId(), preencherValores: false, ct))
+            if (!await _chamadoService.CarregarTelaAtribuicaoAsync((AtribuirChamadosPaginasViewModel)model, User.GetUsuarioId(), preencherValores: false, ct))
                 return NotFound();
 
             return View(model);
