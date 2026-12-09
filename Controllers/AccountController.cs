@@ -29,7 +29,13 @@ namespace OS_Engenharia.Controllers
         /// Mostra a view de login.
         /// </summary>
         [HttpGet]
-        public IActionResult Login() => View();
+        public IActionResult Login()
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("ListarChamados", "MeusChamados");
+
+            return View();
+        }
 
         /// <summary>
         /// Autentica um usuario com as credenciais de login.
@@ -40,9 +46,6 @@ namespace OS_Engenharia.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
-            if (User.Identity?.IsAuthenticated == true)
-                return RedirectToAction("ListarChamados", "MeusChamados");
-
             if (!ModelState.IsValid)
                 return View(model);
 
