@@ -2,14 +2,60 @@
 
 @{
     ViewData["Title"] = "Login";
+    Layout = "_LayoutAuth";
+    var erroLogin = ViewData.ModelState[string.Empty]?.Errors.Count > 0;
 }
-<div asp-validation-summary="All"></div>
-<form asp-action="Login" method="post">
-    <label for="femail">E-mail</label>
-    <input asp-for="Email" type="email">
+<main class="login-page">
+    <div class="marca">
+        <span class="marca-logo">OS</span>
+        <span class="marca-nome">OS Engenharia</span>
+    </div>
 
-    <label for="fpass">Senha</label>
-    <input asp-for="Senha" type="password">
+    <form asp-action="Login" method="post" class="login-card">
+        <h1>Entrar</h1>
+        <p class="subtitulo">Use seu e-mail institucional.</p>
 
-    <button type="submit">Entrar</button>
-</form>
+        <div asp-validation-summary="ModelOnly" class="alerta-erro"></div>
+
+        <div class="campo">
+            <label asp-for="Email">E-mail</label>
+            <input asp-for="Email" placeholder="nome@secti.gov.br" autocomplete="username"
+                   class="@(erroLogin ? "input-erro" : null)" />
+            <span asp-validation-for="Email" class="erro-campo"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Senha">Senha</label>
+            <div class="senha-wrapper">
+                <input asp-for="Senha" autocomplete="current-password"
+                       class="@(erroLogin ? "input-erro" : null)" />
+                <button type="button" class="toggle-senha" aria-label="Mostrar senha">
+                    <i data-lucide="eye"></i>
+                </button>
+            </div>
+            <span asp-validation-for="Senha" class="erro-campo"></span>
+        </div>
+
+        <button type="submit" class="btn-entrar">Entrar</button>
+
+        <a href="#" class="link-esqueci">Esqueci minha senha</a>
+    </form>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        lucide.createIcons();
+        document.querySelector('.toggle-senha').addEventListener('click', function() {
+            const input = document.getElementById('Senha');
+            const mostrar = input.type === 'password';
+
+            input.type = mostrar ? 'text' : 'password';
+            this.innerHTML = `<i data-lucide="${mostrar ? 'eye-off' : 'eye'}"></i>`;
+            lucide.createIcons();
+            this.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+        });
+    </script>
+}
+
+

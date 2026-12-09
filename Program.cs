@@ -1,16 +1,21 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Connections;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OS_Engenharia.Data;
+using OS_Engenharia.Enums;
+using OS_Engenharia.Models.Entities;
 using OS_Engenharia.Services.Gestor;
 using OS_Engenharia.Services.MeusChamados;
 using OS_Engenharia.Services.Tecnico;
 
 namespace OS_Engenharia
 {
+    /// <summary>
+    /// Configura e roda a aplicacao.
+    /// </summary>
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -20,11 +25,17 @@ namespace OS_Engenharia
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
-            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(
+                options =>
+                {
+                    options.LoginPath = "/Account/Login";
+                    options.AccessDeniedPath = "/Account/AcessDenied";
+                });
             
             builder.Services.AddScoped<IMeusChamadosService, MeusChamadosService>();
             builder.Services.AddScoped<IChamadosAtribuidosService, ChamadosAtribuidosService>();
             builder.Services.AddScoped<IAtribuirChamadosService, AtribuirChamadosService>();
+            builder.Services.AddScoped<IPasswordHasher<UsuarioModel>, PasswordHasher<UsuarioModel>>();
 
             var app = builder.Build();
 
