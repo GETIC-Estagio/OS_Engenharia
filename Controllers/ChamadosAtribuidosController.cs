@@ -31,7 +31,7 @@ namespace OS_Engenharia.Controllers
         /// </summary>
         /// <returns>Uma visualização contendo a lista paginada de chamados atribuídos.</returns>
         [HttpGet]
-        public async Task<IActionResult> ListarChamados(
+        public async Task<IActionResult> ChamadosAtribuidos(
             string? busca, EnumStatusChamado? status, int? categoria, EnumPrioridade? prioridade, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
         {
             itensPorPagina = Math.Clamp(itensPorPagina, 1, 100);

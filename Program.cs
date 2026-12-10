@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OS_Engenharia.Data;
-using OS_Engenharia.Enums;
 using OS_Engenharia.Models.Entities;
 using OS_Engenharia.Services.Gestor;
 using OS_Engenharia.Services.MeusChamados;

@@ -30,7 +30,7 @@ namespace OS_Engenharia.Controllers
         /// </summary>
         /// <returns>Uma view contendo a lista paginada de chamados e os filtros aplicados.</returns>
         [HttpGet]
-        public async Task<IActionResult> ListarChamados(
+        public async Task<IActionResult> ListarTodosChamados(
             string? busca, int? categoria, EnumPrioridade? prioridade, int? tecnico,
             DateTime? dataInicio, DateTime? dataFim, EnumStatusChamado? status, int pagina = 1, int itensPorPagina = 10, CancellationToken ct = default)
         {
@@ -97,7 +97,7 @@ namespace OS_Engenharia.Controllers
                 {
                     await _chamadoService.AtribuirChamadosAsync(User.GetUsuarioId(), model, ct);
                     TempData["Sucesso"] = "Chamado atribuído";
-                    return RedirectToAction(nameof(ListarChamados));
+                    return RedirectToAction(nameof(AtribuirChamado));
                 }
                 catch (RegraInvalidaException ex)
                 {

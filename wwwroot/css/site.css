@@ -1,3 +1,28 @@
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.marca-logo {
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    background: #0b5bd3;
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 700;
+    border-radius: 4px;
+}
+
+.marca-nome {
+    font-size: 19px;
+    font-weight: 600;
+}
+
+
 html {
   font-size: 14px;
 }
